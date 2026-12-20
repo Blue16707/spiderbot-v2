@@ -1,5 +1,5 @@
 // ============================================================================
-// SpiderBot V2.1 — NFC Base Station Firmware (ESP32-C3 + PN532 + WS2812B)
+// SpiderBot V2.3 — NFC Base Station Firmware (ESP32-C3 + PN532 + WS2812B)
 // Pinout: I2C SDA=GPIO8, SCL=GPIO9 | WS2812B=GPIO4 | Buzzer=GPIO5
 // ============================================================================
 #include <Arduino.h>

@@ -1,5 +1,5 @@
 // ============================================================================
-// SpiderBot V2.2 — Industrial Mecha-Spider Shared Parameters & Bevel Helpers
+// SpiderBot V2.3 — Industrial Mecha-Spider Shared Parameters & Bevel Helpers
 // ============================================================================
 $fn = 48;
 

@@ -1,5 +1,5 @@
 // ============================================================================
-// SpiderBot V2.1 — Main Brain Firmware (ESP32-S3 CAM N16R8)
+// SpiderBot V2.3 — Main Brain Firmware (ESP32-S3 CAM N16R8)
 // Dual-Mode Architecture:
 //   1. MODE_AUTO_AI : Autonomous Edge Hunt/Grab + Gemini API Function Calling
 //   2. MODE_MANUAL  : Web FPV Joystick + PS4 Bluetooth Gamepad Ready

@@ -1,6 +1,6 @@
 #pragma once
 // ============================================================================
-// SpiderBot V2.1 — ST7789 1.69" IPS LCD (240x280) Jumping-Spider Emotion Engine
+// SpiderBot V2.3 — ST7789 1.69" IPS LCD (240x280) Jumping-Spider Emotion Engine
 // Pinout: SCLK=21, MOSI=47, RST=48, DC=45, CS=14, BLK=2 (40MHz SPI DMA)
 // ============================================================================
 #include <LovyanGFX.hpp>

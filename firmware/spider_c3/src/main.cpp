@@ -1,5 +1,5 @@
 // ============================================================================
-// SpiderBot V2.1 — Motion & Safety Co-Processor (ESP32-C3 SuperMini)
+// SpiderBot V2.3 — Motion & Safety Co-Processor (ESP32-C3 SuperMini)
 // Handles: 12-DOF 4-Leg IK Gait, Chelicerae (CH12/13/14) Soft Bite Limit,
 //          2x VL53L0X (0x30 Mouth, 0x31 Belly Anti-Drop), ESP-NOW NFC RX
 // ============================================================================

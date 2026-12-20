@@ -15,7 +15,7 @@
   <rect width="1280" height="820" fill="#0b1120"/>
   <!-- Title Banner -->
   <rect x="20" y="16" width="1240" height="54" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-  <text x="40" y="40" fill="#f8fafc" font-size="18" font-weight="bold">SPIDERBOT V2.1 — SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG (DUAL-RAIL POWER + 3x MCU + LCD 1.69" + CHELICERAE)</text>
+  <text x="40" y="40" fill="#f8fafc" font-size="18" font-weight="bold">SPIDERBOT V2.3 — SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG (DUAL-RAIL POWER + 3x MCU + LCD 1.69" + CHELICERAE)</text>
   <text x="40" y="59" fill="#94a3b8" font-size="12">Tách 2 mạch Buck 5V độc lập (UBEC 5A cho Servo / MINI560 3A cho Logic) • Star Ground • I2C XSHUT 0x30/0x31 • ESP-NOW &lt;5ms</text>
 
   <!-- ==================== BLOCK 1: DUAL-RAIL POWER ==================== -->

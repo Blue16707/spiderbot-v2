@@ -2,7 +2,7 @@
 #include <stdint.h>
 
 // ============================================================================
-// SpiderBot V2.1 — Shared Protocol (ESP-NOW Base <-> C3, UART S3 <-> C3)
+// SpiderBot V2.3 — Shared Protocol (ESP-NOW Base <-> C3, UART S3 <-> C3)
 // ============================================================================
 
 enum ControlMode : uint8_t {
