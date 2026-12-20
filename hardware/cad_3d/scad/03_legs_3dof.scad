@@ -3,64 +3,72 @@ include <spiderbot_params.scad>
 // Part selector: "coxa" | "femur" | "tibia" (Print 4x of each)
 PART = "coxa";
 
-// 1. Coxa (Hip joint linking vertical Coxa servo to horizontal Femur servo)
+// 1. Streamlined Beveled Coxa Shoulder Joint
 module leg_coxa() {
     difference() {
         union() {
-            // Vertical horn plate
-            cube([24, 18, 4], center = true);
-            // Perpendicular Femur servo holder
+            bevel_box(26, 18, 4.5, r = 5, c = 1.0);
             translate([16, 0, 10])
-                cube([14, 32, 22], center = true);
+                bevel_box(16, 32, 23, r = 3.5, c = 1.5);
         }
-        // Coxa servo shaft hole
-        translate([-4, 0, 0]) cylinder(d = 5.2, h = 10, center = true);
-        // Femur MG90S cutout
+        translate([-5, 0, 0]) cylinder(d = 5.2, h = 10, center = true);
         translate([16, 0, 10])
         rotate([0, 90, 90])
-            servo_cutout(20);
+            servo_cutout(22);
     }
 }
 
-// 2. Femur (Thigh segment — 46mm joint-to-joint)
+// 2. Armored Mecha-Spider Femur (Thigh — 48mm joint-to-joint)
 module leg_femur() {
     difference() {
         union() {
+            // Sculpted tapered armored beam
             hull() {
-                cylinder(d = 15, h = 6, center = true);
-                translate([46, 0, 0]) cylinder(d = 15, h = 6, center = true);
+                cylinder(d = 16, h = 7.5, center = true);
+                translate([22, 2.5, 0]) cylinder(d = 18, h = 8.5, center = true);
+                translate([48, 0, 0])   cylinder(d = 16, h = 7.5, center = true);
             }
-            // Tibia MG90S mount pocket at distal end
-            translate([46, 0, 4])
-                cube([28, 18, 12], center = true);
+            // Beveled Tibia Servo Shroud
+            translate([48, 0, 4])
+                bevel_box(28, 19, 13, r = 3.5, c = 1.5);
         }
-        // Proximal horn shaft hole
-        cylinder(d = 5.2, h = 10, center = true);
-        // Weight-reduction truss slot
-        translate([20, 0, 0]) cube([16, 6, 10], center = true);
+        // Proximal horn bore
+        cylinder(d = 5.2, h = 12, center = true);
+        // Chamfered lightening window
+        translate([22, 1, 0]) rbox(16, 6.5, 14, r = 2.5);
         // Distal MG90S cutout
-        translate([46, 0, 4]) servo_cutout(16);
+        translate([48, 0, 4]) servo_cutout(18);
     }
 }
 
-// 3. Tibia (Lower leg / spider shin — 74mm tapered foot for heat-shrink grip tip)
+// 3. Iconic Curved Spider-Claw Tibia (Beveled Armored Blade Shin)
 module leg_tibia() {
     difference() {
         union() {
+            // Sculpted Knee Armor Cap
             hull() {
-                cylinder(d = 15, h = 6, center = true);
-                translate([24, -4, 0]) cylinder(d = 11, h = 6, center = true);
+                cylinder(d = 17, h = 7.5, center = true);
+                translate([10, 5, 0]) cylinder(d = 10, h = 6.5, center = true);
             }
+            // Upper Armored Shin Segment
             hull() {
-                translate([24, -4, 0]) cylinder(d = 11, h = 6, center = true);
-                translate([72, -16, 0]) cylinder(d = 6.2, h = 5.5, center = true);
+                cylinder(d = 15.5, h = 7.0, center = true);
+                translate([28, -3, 0]) cylinder(d1 = 12.5, d2 = 9.5, h = 6.8, center = true);
+            }
+            // Lower Curved Spider Claw Taper
+            hull() {
+                translate([28, -3, 0]) cylinder(d1 = 12.5, d2 = 9.5, h = 6.8, center = true);
+                translate([58, -14, 0]) cylinder(d1 = 8.2, d2 = 6.0, h = 6.0, center = true);
+                translate([76, -24, 0]) cylinder(d = 6.2, h = 5.5, center = true);
             }
         }
-        // Horn shaft + screw holes
-        cylinder(d = 5.2, h = 10, center = true);
-        translate([9, -1.5, 0]) cylinder(d = M2_HOLE, h = 10, center = true);
+        // Horn bore & locking screw
+        cylinder(d = 5.2, h = 12, center = true);
+        translate([9.5, -1, 0]) cylinder(d = M2_HOLE, h = 12, center = true);
+        // Recessed decorative cyber-accent slot
+        translate([26, -3, 3.2]) rbox(16, 3.2, 1.8, r = 1.2);
         // Cable zip-tie holes
-        translate([26, -4, 0]) cylinder(d = 3.2, h = 10, center = true);
+        translate([40, -8, 0]) cylinder(d = 3.0, h = 12, center = true);
     }
 }
 
