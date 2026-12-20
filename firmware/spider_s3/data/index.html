@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpiderBot V2 — FPV & Dual-Mode Control</title>
+  <style>
+    body { margin: 0; font-family: system-ui, sans-serif; background: #0b1120; color: #f8fafc; padding: 12px; }
+    .grid { max-width: 900px; margin: 0 auto; display: grid; gap: 12px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    button { background: #334155; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 10px 14px; font-weight: 600; cursor: pointer; }
+    button.active { background: #0ea5e9; border-color: #38bdf8; }
+    #fpv { width: 100%; max-height: 280px; object-fit: contain; background: #000; border-radius: 8px; }
+    input[type="range"] { width: 100%; accent-color: #0ea5e9; }
+    .pad { display: grid; grid-template-columns: repeat(3, 64px); gap: 6px; justify-content: center; }
+    .mono { font-family: monospace; font-size: 13px; color: #38bdf8; }
+  </style>
+</head>
+<body>
+  <div class="grid">
+    <div class="card row">
+      <div><strong>SPIDERBOT V2.1</strong> <span id="ws-st" class="mono">● CONNECTING...</span></div>
+      <div class="row">
+        <button id="m0" class="active" onclick="setMode(0)">MANUAL</button>
+        <button id="m1" onclick="setMode(1)">AUTO AI</button>
+        <button id="m2" onclick="setMode(2)">MUSIC</button>
+        <button id="m3" onclick="setMode(3)">WAVE</button>
+        <button id="m4" onclick="setMode(4)">CALIB 90°</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:8px;">
+        <span><strong>Camera FPV (OV2640)</strong></span>
+        <span id="tele" class="mono">ToF Miệng: -- mm | ToF Bụng: -- mm</span>
+      </div>
+      <img id="fpv" src="/capture" alt="OV2640 FPV Stream" />
+    </div>
+
+    <div class="card row" style="align-items:flex-start;">
+      <div class="pad">
+        <div></div><button onpointerdown="mv(0.8,0)" onpointerup="mv(0,0)">▲</button><div></div>
+        <button onpointerdown="mv(0,-0.8)" onpointerup="mv(0,0)">◀</button>
+        <button onclick="toggleCrouch()">CÚI</button>
+        <button onpointerdown="mv(0,0.8)" onpointerup="mv(0,0)">▶</button>
+        <div></div><button onpointerdown="mv(-0.7,0)" onpointerup="mv(0,0)">▼</button><div></div>
+      </div>
+
+      <div style="flex:1; min-width:220px;">
+        <label>Kìm Nhện Chelicerae (CH13): <span id="jv">70%</span></label>
+        <input type="range" min="0" max="100" value="70" oninput="jaw=+this.value;jv.textContent=jaw+'%';send()" />
+        <label>Gập Cụm Miệng (CH12): <span id="pv">12°</span></label>
+        <input type="range" min="-10" max="45" value="12" oninput="pitch=+this.value;pv.textContent=pitch+'°';send()" />
+        <div class="row" style="margin-top:8px;">
+          <button class="active" onclick="jaw=14;send()">🕷️ ĐỚP KÌM</button>
+          <button onclick="jaw=90;send()">🔓 MỞ KÌM</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let ws, mode = 0, vx = 0, wz = 0, crouch = false, jaw = 70, pitch = 12;
+    function connect() {
+      ws = new WebSocket(`ws://${location.host}/ws`);
+      ws.onopen = () => document.getElementById('ws-st').textContent = '● ONLINE';
+      ws.onclose = () => { document.getElementById('ws-st').textContent = '● RECONNECT...'; setTimeout(connect, 1500); };
+      ws.onmessage = e => {
+        const d = JSON.parse(e.data);
+        document.getElementById('tele').textContent =
+          `ToF Miệng: ${d.tof_f}mm | ToF Bụng: ${d.tof_b}mm ${d.edge ? '⚠️ MÉP BÀN!' : 'OK'}`;
+      };
+    }
+    function send() {
+      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ mode, vx, wz, crouch, jaw, pitch, palp: 50 }));
+    }
+    function setMode(m) {
+      mode = m;
+      [0,1,2,3,4].forEach(i => document.getElementById('m'+i).classList.toggle('active', i === m));
+      send();
+    }
+    function mv(x, z) { vx = x; wz = z; send(); }
+    function toggleCrouch() { crouch = !crouch; send(); }
+    connect();
+    // Smooth FPV frame refresh (~10-15 fps over AP)
+    setInterval(() => { document.getElementById('fpv').src = '/capture?t=' + Date.now(); }, 100);
+  </script>
+</body>
+</html>

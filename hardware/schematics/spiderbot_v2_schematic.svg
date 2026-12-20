@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 820" width="1280" height="820" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+    </marker>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0ea5e9"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1280" height="820" fill="#0b1120"/>
+  <!-- Title Banner -->
+  <rect x="20" y="16" width="1240" height="54" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="40" fill="#f8fafc" font-size="18" font-weight="bold">SPIDERBOT V2.1 — SƠ ĐỒ NGUYÊN LÝ HỆ THỐNG (DUAL-RAIL POWER + 3x MCU + LCD 1.69" + CHELICERAE)</text>
+  <text x="40" y="59" fill="#94a3b8" font-size="12">Tách 2 mạch Buck 5V độc lập (UBEC 5A cho Servo / MINI560 3A cho Logic) • Star Ground • I2C XSHUT 0x30/0x31 • ESP-NOW &lt;5ms</text>
+
+  <!-- ==================== BLOCK 1: DUAL-RAIL POWER ==================== -->
+  <rect x="20" y="88" width="350" height="310" rx="10" fill="#111827" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="34" y="110" fill="#f87171" font-size="13" font-weight="bold">1. KHỐI NGUỒN TÁCH ĐÔI (DUAL-RAIL POWER)</text>
+
+  <!-- LiPo 2S -->
+  <rect x="38" y="126" width="145" height="62" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="110" y="148" fill="#fca5a5" font-size="12" font-weight="bold" text-anchor="middle">PIN LiPo 2S 7.4V</text>
+  <text x="110" y="165" fill="#cbd5e1" font-size="11" text-anchor="middle">1500-2200mAh 25C</text>
+  <text x="110" y="180" fill="#94a3b8" font-size="10" text-anchor="middle">Jack XT60 + 2S Alarm</text>
+
+  <!-- Switch 10A -->
+  <rect x="215" y="135" width="135" height="44" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="282" y="155" fill="#fcd34d" font-size="12" font-weight="bold" text-anchor="middle">CÔNG TẮC 10A</text>
+  <text x="282" y="170" fill="#94a3b8" font-size="10" text-anchor="middle">Dây Silicon 18AWG</text>
+  <line x1="183" y1="157" x2="215" y2="157" stroke="#ef4444" stroke-width="2.5" marker-end="url(#arrow-red)"/>
+
+  <!-- UBEC 5A -->
+  <rect x="38" y="220" width="150" height="82" rx="6" fill="#1e293b" stroke="#f97316" stroke-width="1.5"/>
+  <text x="113" y="241" fill="#fdba74" font-size="12" font-weight="bold" text-anchor="middle">UBEC 5V/6V - 5A</text>
+  <text x="113" y="258" fill="#cbd5e1" font-size="10" text-anchor="middle">Nhánh Động Lực (Max 7.5A)</text>
+  <text x="113" y="274" fill="#94a3b8" font-size="10" text-anchor="middle">+ 2× Tụ 1000µF 16V</text>
+  <text x="113" y="290" fill="#fb923c" font-size="10" text-anchor="middle">→ PCA9685 cọc V+ / GND</text>
+
+  <!-- MINI560 5V -->
+  <rect x="206" y="220" width="148" height="82" rx="6" fill="#1e293b" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="280" y="241" fill="#86efac" font-size="12" font-weight="bold" text-anchor="middle">MINI560 5V - 3A</text>
+  <text x="280" y="258" fill="#cbd5e1" font-size="10" text-anchor="middle">Nhánh Logic Sạch (5.0V)</text>
+  <text x="280" y="274" fill="#94a3b8" font-size="10" text-anchor="middle">Nuôi S3, C3, CAM, Loa</text>
+  <text x="280" y="290" fill="#4ade80" font-size="10" text-anchor="middle">3.3V → LCD &amp; 2× VL53L0X</text>
+
+  <!-- Power Split Lines -->
+  <path d="M 282 179 L 282 200 L 113 200 L 113 220" fill="none" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+  <line x1="282" y1="200" x2="282" y2="220" stroke="#ef4444" stroke-width="2" marker-end="url(#arrow-red)"/>
+
+  <!-- Star Ground Bar -->
+  <rect x="38" y="328" width="316" height="52" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="196" y="350" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">STAR GROUND (MASS CHUNG 1 ĐIỂM)</text>
+  <text x="196" y="368" fill="#94a3b8" font-size="10" text-anchor="middle">Nối chung GND của UBEC + MINI560 + S3 + C3 + PCA9685</text>
+
+  <!-- ==================== BLOCK 2: ESP32-S3 CAM (BRAIN) ==================== -->
+  <rect x="400" y="88" width="440" height="390" rx="10" fill="#111827" stroke="#0ea5e9" stroke-width="1.5"/>
+  <text x="416" y="110" fill="#38bdf8" font-size="13" font-weight="bold">2. ĐẠI NÃO: ESP32-S3 CAM N16R8 (16MB / 8MB PSRAM)</text>
+
+  <!-- S3 Core Box -->
+  <rect x="420" y="128" width="215" height="330" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="527" y="150" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">ESP32-S3 N16R8</text>
+  <text x="527" y="166" fill="#94a3b8" font-size="10" text-anchor="middle">Tránh GPIO 35/36/37 (PSRAM)</text>
+
+  <!-- S3 Pin Labels -->
+  <text x="432" y="194" fill="#7dd3fc" font-size="11">GPIO 21  ─── SPI SCLK</text>
+  <text x="432" y="212" fill="#7dd3fc" font-size="11">GPIO 47  ─── SPI MOSI</text>
+  <text x="432" y="230" fill="#7dd3fc" font-size="11">GPIO 48  ─── LCD RST</text>
+  <text x="432" y="248" fill="#7dd3fc" font-size="11">GPIO 45  ─── LCD DC</text>
+  <text x="432" y="266" fill="#7dd3fc" font-size="11">GPIO 14  ─── LCD CS</text>
+  <text x="432" y="284" fill="#7dd3fc" font-size="11">GPIO 2   ─── LCD BLK</text>
+
+  <line x1="430" y1="298" x2="625" y2="298" stroke="#334155" stroke-width="1"/>
+  <text x="432" y="318" fill="#c084fc" font-size="11">GPIO 41  ─── I2S BCLK</text>
+  <text x="432" y="336" fill="#c084fc" font-size="11">GPIO 42  ─── I2S LRC</text>
+  <text x="432" y="354" fill="#c084fc" font-size="11">GPIO 1   ─── I2S DIN</text>
+
+  <line x1="430" y1="368" x2="625" y2="368" stroke="#334155" stroke-width="1"/>
+  <text x="432" y="390" fill="#fbbf24" font-size="11">GPIO 38  ─── UART1 TX</text>
+  <text x="432" y="408" fill="#fbbf24" font-size="11">GPIO 39  ─── UART1 RX</text>
+  <text x="432" y="436" fill="#4ade80" font-size="11">OV2640 120° (Socket sẵn)</text>
+
+  <!-- Peripherals of S3 -->
+  <!-- LCD 1.69 -->
+  <rect x="665" y="132" width="158" height="128" rx="8" fill="#0f172a" stroke="#22d3ee" stroke-width="1.5"/>
+  <text x="744" y="154" fill="#22d3ee" font-size="12" font-weight="bold" text-anchor="middle">LCD IPS 1.69"</text>
+  <text x="744" y="170" fill="#cbd5e1" font-size="11" text-anchor="middle">ST7789V2 (240×280)</text>
+  <text x="744" y="188" fill="#94a3b8" font-size="10" text-anchor="middle">4 Mắt Nhện Cảm Xúc</text>
+  <text x="744" y="204" fill="#94a3b8" font-size="10" text-anchor="middle">SPI DMA 40MHz</text>
+  <text x="744" y="224" fill="#4ade80" font-size="10" text-anchor="middle">Nguồn: 3.3V sạch</text>
+  <line x1="635" y1="210" x2="665" y2="210" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow-cyan)"/>
+
+  <!-- MAX98357A + Speaker -->
+  <rect x="665" y="280" width="158" height="92" rx="8" fill="#0f172a" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="744" y="302" fill="#d8b4fe" font-size="12" font-weight="bold" text-anchor="middle">MAX98357A I2S</text>
+  <text x="744" y="318" fill="#cbd5e1" font-size="10" text-anchor="middle">Class-D 3.2W (5V)</text>
+  <text x="744" y="336" fill="#94a3b8" font-size="10" text-anchor="middle">→ Loa hộp 4Ω 3W</text>
+  <text x="744" y="354" fill="#94a3b8" font-size="10" text-anchor="middle">Phát nhạc &amp; SFX</text>
+  <line x1="635" y1="330" x2="665" y2="330" stroke="#c084fc" stroke-width="2"/>
+
+  <!-- Wi-Fi / BLE Cloud & Joystick -->
+  <rect x="665" y="390" width="158" height="68" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="744" y="412" fill="#e2e8f0" font-size="11" font-weight="bold" text-anchor="middle">Wi-Fi / Bluetooth</text>
+  <text x="744" y="428" fill="#94a3b8" font-size="10" text-anchor="middle">• Gemini API (Auto AI)</text>
+  <text x="744" y="444" fill="#94a3b8" font-size="10" text-anchor="middle">• PS4 BLE + Web FPV</text>
+
+  <!-- ==================== BLOCK 3: ESP32-C3 BODY + PCA9685 + TOF ==================== -->
+  <rect x="400" y="504" width="860" height="296" rx="10" fill="#111827" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="416" y="526" fill="#fbbf24" font-size="13" font-weight="bold">3. TIỂU NÃO VẬN ĐỘNG: ESP32-C3 + PCA9685 (15 SERVO) + 2× VL53L0X</text>
+
+  <!-- UART Bridge S3 <-> C3 -->
+  <path d="M 527 458 L 527 546" fill="none" stroke="#fbbf24" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <rect x="458" y="484" width="138" height="20" rx="4" fill="#0b1120"/>
+  <text x="527" y="498" fill="#fbbf24" font-size="10" font-weight="bold" text-anchor="middle">UART1 (TX38↔RX20)</text>
+
+  <!-- ESP32-C3 Body -->
+  <rect x="420" y="546" width="215" height="232" rx="8" fill="#1e293b" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="527" y="568" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">ESP32-C3 SuperMini</text>
+  <text x="527" y="584" fill="#94a3b8" font-size="10" text-anchor="middle">IK 4 Chân • Soft Bite • 20ms Safety</text>
+  <text x="432" y="612" fill="#fde68a" font-size="11">GPIO 20  ─── UART RX</text>
+  <text x="432" y="630" fill="#fde68a" font-size="11">GPIO 21  ─── UART TX</text>
+  <text x="432" y="656" fill="#38bdf8" font-size="11">GPIO 8   ─── I2C SDA</text>
+  <text x="432" y="674" fill="#38bdf8" font-size="11">GPIO 9   ─── I2C SCL</text>
+  <text x="432" y="700" fill="#34d399" font-size="11">GPIO 2   ─── XSHUT Miệng</text>
+  <text x="432" y="718" fill="#34d399" font-size="11">GPIO 3   ─── XSHUT Bụng</text>
+  <text x="432" y="750" fill="#c084fc" font-size="11">ESP-NOW RX (từ Đế NFC)</text>
+
+  <!-- 2x VL53L0X -->
+  <rect x="675" y="546" width="210" height="106" rx="8" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+  <text x="780" y="568" fill="#34d399" font-size="12" font-weight="bold" text-anchor="middle">2× VL53L0X Laser ToF</text>
+  <text x="688" y="590" fill="#cbd5e1" font-size="11">• ToF Miệng (0x30): 3–5cm Đớp</text>
+  <text x="688" y="608" fill="#cbd5e1" font-size="11">• ToF Bụng (0x31): Chống rơi</text>
+  <text x="688" y="630" fill="#94a3b8" font-size="10">I2C (SDA8/SCL9) + XSHUT 2/3</text>
+
+  <!-- PCA9685 -->
+  <rect x="675" y="668" width="210" height="110" rx="8" fill="#0f172a" stroke="#f97316" stroke-width="1.5"/>
+  <text x="780" y="690" fill="#fdba74" font-size="12" font-weight="bold" text-anchor="middle">PCA9685 (I2C 0x40)</text>
+  <text x="688" y="710" fill="#cbd5e1" font-size="10">VCC: 3.3V/5V (từ MINI560)</text>
+  <text x="688" y="726" fill="#fb923c" font-size="10">V+ : 5V–6V (từ UBEC 5A!)</text>
+  <text x="688" y="746" fill="#94a3b8" font-size="10">16 kênh PWM 12-bit 50Hz</text>
+
+  <line x1="635" y1="664" x2="675" y2="600" stroke="#34d399" stroke-width="2"/>
+  <line x1="635" y1="664" x2="675" y2="720" stroke="#38bdf8" stroke-width="2"/>
+
+  <!-- Servo Groups -->
+  <rect x="920" y="546" width="320" height="106" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+  <text x="1080" y="568" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">12× SERVO CHÂN (MG90S KIM LOẠI)</text>
+  <text x="936" y="590" fill="#cbd5e1" font-size="11">• CH0–CH2 : Trước Trái (Háng-Đùi-Cẳng)</text>
+  <text x="936" y="608" fill="#cbd5e1" font-size="11">• CH3–CH5 : Trước Phải (Vẫy chào)</text>
+  <text x="936" y="626" fill="#cbd5e1" font-size="11">• CH6–CH11: 2 Chân Sau (Đẩy &amp; Cân bằng)</text>
+
+  <rect x="920" y="668" width="320" height="110" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
+  <text x="1080" y="690" fill="#fca5a5" font-size="12" font-weight="bold" text-anchor="middle">3× SERVO MIỆNG NHỆN (CHELICERAE)</text>
+  <text x="936" y="712" fill="#cbd5e1" font-size="11">• CH12 (MG92B): Gập cụm kìm xuống bàn</text>
+  <text x="936" y="730" fill="#cbd5e1" font-size="11">• CH13 (MG92B): Kẹp 2 kìm ngang 1:1</text>
+  <text x="936" y="748" fill="#cbd5e1" font-size="11">• CH14 (MG90S): Xúc tu phụ Pedipalps</text>
+  <text x="936" y="766" fill="#94a3b8" font-size="10">CH15: Trống dự phòng</text>
+
+  <line x1="885" y1="710" x2="920" y2="600" stroke="#f97316" stroke-width="2"/>
+  <line x1="885" y1="726" x2="920" y2="726" stroke="#ef4444" stroke-width="2"/>
+
+  <!-- ==================== BLOCK 4: NFC BASE STATION ==================== -->
+  <rect x="20" y="422" width="350" height="378" rx="10" fill="#111827" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="34" y="446" fill="#c084fc" font-size="13" font-weight="bold">4. TRẠM ĐẾ QUÉT THẺ NFC (BASE STATION)</text>
+
+  <rect x="38" y="466" width="314" height="110" rx="8" fill="#1e293b" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="195" y="488" fill="#f8fafc" font-size="13" font-weight="bold" text-anchor="middle">ESP32-C3 SuperMini (Base)</text>
+  <text x="54" y="512" fill="#cbd5e1" font-size="11">• Nguồn: USB Type-C 5V</text>
+  <text x="54" y="530" fill="#38bdf8" font-size="11">• GPIO 8/9: I2C → PN532 V3 (13.56MHz)</text>
+  <text x="54" y="548" fill="#f472b6" font-size="11">• GPIO 4  : Data → Vòng LED WS2812B</text>
+  <text x="54" y="566" fill="#fbbf24" font-size="11">• GPIO 5  : PWM  → Còi Buzzer 5V</text>
+
+  <rect x="38" y="596" width="314" height="116" rx="8" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="195" y="618" fill="#e2e8f0" font-size="12" font-weight="bold" text-anchor="middle">5 THẺ NFC NTAG215 CHUYỂN CHẾ ĐỘ</text>
+  <text x="54" y="640" fill="#38bdf8" font-size="11">1. Thẻ Xanh  → MANUAL (PS4 + Web FPV)</text>
+  <text x="54" y="658" fill="#f87171" font-size="11">2. Thẻ Đỏ    → AUTO AI (Săn &amp; Gắp)</text>
+  <text x="54" y="676" fill="#c084fc" font-size="11">3. Thẻ Tím   → MUSIC &amp; DANCE (I2S)</text>
+  <text x="54" y="694" fill="#facc15" font-size="11">4. Thẻ Vàng  → WAVE / 5. Trắng → CALIB 90°</text>
+
+  <!-- Wireless ESP-NOW arrow from Base to Body C3 -->
+  <path d="M 352 520 C 378 520, 378 745, 420 745" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrow)"/>
+  <text x="195" y="756" fill="#d8b4fe" font-size="11" font-weight="bold" text-anchor="middle">Sóng ESP-NOW 2.4GHz (Độ trễ &lt; 5ms)</text>
+  <text x="195" y="774" fill="#94a3b8" font-size="10" text-anchor="middle">Hoạt động độc lập kể cả khi không có Wi-Fi</text>
+</svg>
