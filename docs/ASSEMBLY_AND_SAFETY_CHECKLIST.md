@@ -15,7 +15,7 @@ Xem chi tiết sơ đồ đấu nối tại [PINOUT_AND_WIRING.md](../hardware/s
 2. Hàn `2× tụ hóa 1000µF 16V` (đúng cực `+ / -`) ngay sát đầu ra `UBEC 5A` dẫn vào cọc `V+ / GND` của `PCA9685`.
 3. Gắn Pin LiPo `2S` (chưa cắm bất kỳ bo ESP32 / LCD / Servo nào), bật công tắc và đo bằng đồng hồ VOM:
    * Đầu ra **`MINI560`**: phải nằm trong **`4.95V – 5.10V`** *(nếu vượt `5.3V` ngắt ngay!)*.
-   * Đầu ra **`UBEC 5A`**: gạt jumper `5V` (an toàn, mát servo) hoặc `6V` (tăng lực kẹp `MG92B` tối đa).
+   * Đầu ra **`UBEC 5A`**: **gạt jumper sang `6.0V`** (đo thực tế `5.95V – 6.10V`) để 6 servo `MG92B` (4 Đùi + 2 Miệng) đạt đủ mô-men `3.5 kg.cm` và chạy mát, bền bỉ.
 4. Nối chung 1 dây mass (**Star Ground**) giữa `GND` của `UBEC 5A` và `GND` của `MINI560 5V`.
 
 ---
@@ -45,7 +45,7 @@ Xem chi tiết sơ đồ đấu nối tại [PINOUT_AND_WIRING.md](../hardware/s
 Thực hiện lặp lại giống nhau cho cả **4 chân** (`CH0–2`, `CH3–5`, `CH6–8`, `CH9–11`):
 1. **Lắp Khớp Háng (`08_leg_coxa.stl`):**
    * Bắt servo Háng (`MG90S`) vào 4 hốc góc trên tầng dưới `01_chassis_bottom.stl` bằng ốc `M2×8mm`.
-   * Luồn servo Đùi (`MG90S`) vào lòng khối `08_leg_coxa.stl` (cố định bằng 2 ốc `M2×8mm`), luồn dây servo qua rãnh dẫn dây bên hông.
+   * Luồn **servo Đùi lực khỏe `MG92B` (`CH1, CH4, CH7, CH10`)** vào lòng khối `08_leg_coxa.stl` *(chú ý dùng đúng `MG92B` cho 4 khớp Đùi gánh tải chính!)* (cố định bằng 2 ốc `M2×8mm`), luồn dây servo qua rãnh dẫn dây bên hông.
    * Gắn mặt trên càng chữ U của `Coxa` vào horn servo Háng (ở góc `90°`), mặt dưới xỏ ốc **`M3×10mm`** làm chốt trục phụ đối tâm (siết vừa tay kèm đai ốc chống tự tháo để khớp xoay trơn).
 2. **Lắp Đùi Dầm Hộp (`09_leg_femur.stl`):**
    * Bắt servo Cẳng (`MG90S`) vào hốc đầu ngoài của `09_leg_femur.stl`.

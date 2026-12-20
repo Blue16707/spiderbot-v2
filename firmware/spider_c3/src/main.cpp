@@ -68,7 +68,7 @@ void centerAllServos() {
   for (uint8_t ch = 0; ch < 15; ch++) setServoAngle(ch, 90.0f);
 }
 
-// 3-DOF Analytical Leg Positioning (Simplified smooth gait for 4x MG90S legs)
+// 3-DOF Analytical Leg Positioning (CH0,3,6,9 Coxa & CH2,5,8,11 Tibia: MG90S | CH1,4,7,10 Femur: MG92B @ 6V)
 void updateLegsAndMouth(float dt) {
   if (currentMode == MODE_CALIBRATE) {
     centerAllServos();

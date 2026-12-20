@@ -12,12 +12,12 @@
                                         │
                   ┌─────────────────────┴─────────────────────┐
                   ▼ (Nhánh Động Lực - Dòng cao 5A–7.5A)       ▼ (Nhánh Logic Sạch - 5V 3A)
-        [ UBEC Hobbywing 5V/6V 5A ]                 [ Buck MINI560 5V 3A (Cố định 5V) ]
+        [ UBEC Hobbywing 5A — Gạt 6.0V ]                 [ Buck MINI560 5V 3A (Cố định 5V) ]
                   │                                           │
           (+ 2× Tụ 1000µF 16V)                        ┌───────┼───────┬──────────┐
                   ▼                                   ▼       ▼       ▼          ▼
         [ PCA9685 cọc V+ / GND ]                 [ESP32-S3] [ESP32-C3] [MAX98357A] [PCA9685 VCC]
-          ├── CH0–CH11: 12× MG90S (4 Chân)         (5V pin)  (5V pin)   (VIN 5V)   (Logic 3.3V/5V)
+          ├── CH0–CH11: 8× MG90S (Háng/Cẳng) + 4× MG92B (4 Đùi @ 6.0V)         (5V pin)  (5V pin)   (VIN 5V)   (Logic 3.3V/5V)
           ├── CH12: 1× MG92B (Gập miệng)              │
           ├── CH13: 1× MG92B (Kẹp kìm nhện)           └─► 3.3V Out ──► [LCD ST7789 1.69"] & [2× VL53L0X]
           └── CH14: 1× MG90S (Xúc tu phụ)
@@ -87,10 +87,10 @@
 
 | Kênh | Vị trí trên SpiderBot V2 | Loại Servo | Góc giữa (Calib) | Phạm vi an toàn |
 | :-: | :--- | :--- | :-: | :--- |
-| `CH0, CH1, CH2` | Chân Trước Trái (Háng – Đùi – Cẳng) | `MG90S` | `90°` | `40° – 140°` |
-| `CH3, CH4, CH5` | Chân Trước Phải (Háng – Đùi – Cẳng) | `MG90S` | `90°` | `40° – 140°` |
-| `CH6, CH7, CH8` | Chân Sau Trái (Háng – Đùi – Cẳng) | `MG90S` | `90°` | `40° – 140°` |
-| `CH9, CH10, CH11` | Chân Sau Phải (Háng – Đùi – Cẳng) | `MG90S` | `90°` | `40° – 140°` |
+| `CH0, CH1, CH2` | Chân Trước Trái (Háng – **Đùi** – Cẳng) | `MG90S` / **`MG92B`** / `MG90S` | `90°` | `40° – 140°` |
+| `CH3, CH4, CH5` | Chân Trước Phải (Háng – **Đùi** – Cẳng) | `MG90S` / **`MG92B`** / `MG90S` | `90°` | `40° – 140°` |
+| `CH6, CH7, CH8` | Chân Sau Trái (Háng – **Đùi** – Cẳng) | `MG90S` / **`MG92B`** / `MG90S` | `90°` | `40° – 140°` |
+| `CH9, CH10, CH11` | Chân Sau Phải (Háng – **Đùi** – Cẳng) | `MG90S` / **`MG92B`** / `MG90S` | `90°` | `40° – 140°` |
 | **`CH12`** | **Khớp Gập Cụm Miệng (Mouth Pitch)** | **`MG92B`** | `90°` | `75°` (cụp) ↔ `135°` (vươn sát bàn) |
 | **`CH13`** | **Khớp Kẹp Kìm Nhện (Chelicerae)** | **`MG92B`** | `90°` | `45°` (khép kẹp) ↔ `125°` (mở 75mm) |
 | **`CH14`** | **Cặp Xúc tu phụ (Pedipalps)** | **`MG90S`** | `90°` | `60°` (ôm vật) ↔ `120°` (mở) |

@@ -6,7 +6,7 @@
   - **Độ dày lớp (Layer Height):** `0.20 mm` *(riêng cặp bánh răng kìm `04/05_chelicera_gear_*.stl` in **`0.12 mm`** để răng ăn khớp êm mượt)*.
   - **Thành vỏ (Wall Loops):** `3–4` vòng *(tăng độ bền cho các khớp càng đôi Double-Shear chịu tải)*.
   - **Độ đặc (Infill):**
-    - Thân & Đế NFC: `20–25%` (Gyroid)
+    - Thân & Đầu (`01`, `02`, `03`) & Đế NFC: **`15%` Gyroid** (2–3 wall — giảm ~50g trọng lượng cho servo chân)
     - **4 Chân V2.3 (`08/09/10_leg_*.stl`):** **`30%` Gyroid** (đảm bảo cứng vững tuyệt đối)
     - **Cặp bánh răng + Kìm (`04/05_chelicera_gear_*.stl`):** **`40%` Gyroid** (chịu lực kẹp `MG92B 3.5 kg.cm`)
   - **Support:** Bật **`Tree Support (Touching Buildplate)`** cho các chi tiết có khớp càng đôi (`08_leg_coxa.stl`, `09_leg_femur.stl`, `10_leg_tibia.stl`), cụm đầu (`03_head_lcd_169.stl`) và mai lưng (`02_chassis_top.stl`).
