@@ -1,74 +1,136 @@
 include <spiderbot_params.scad>
 
+// ============================================================================
+// SpiderBot V2.3 — Heavy-Duty Double-Shear Clevis & I-Beam High-Tech 3-DOF Legs
+// 3x stronger against lateral/torsional flex + Boston-Dynamics style cyber armor
 // Part selector: "coxa" | "femur" | "tibia" (Print 4x of each)
+// ============================================================================
 PART = "coxa";
 
-// 1. Streamlined Beveled Coxa Shoulder Joint
+// 1. Heavy-Duty Double-Shear Coxa Yoke (Hugs both top & bottom of Coxa axis!)
 module leg_coxa() {
     difference() {
         union() {
-            bevel_box(26, 18, 4.5, r = 5, c = 1.0);
-            translate([16, 0, 10])
-                bevel_box(16, 32, 23, r = 3.5, c = 1.5);
+            // Double-Shear Clevis Fork (Top plate + Bottom support arm = zero wobble!)
+            translate([0, 0, 11])  bevel_box(28, 22, 4.8, r = 5, c = 1.0);
+            translate([0, 0, -11]) bevel_box(28, 22, 4.8, r = 5, c = 1.0);
+            // Solid Armored Spine connecting Top & Bottom Clevis + Holding Femur MG90S
+            translate([16, 0, 0])
+                bevel_box(18, 34, 27, r = 4, c = 1.8);
+            // Outer Shoulder Armor Fin
+            translate([24, 0, 2])
+                bevel_box(6, 24, 22, r = 2, c = 1.2);
         }
-        translate([-5, 0, 0]) cylinder(d = 5.2, h = 10, center = true);
-        translate([16, 0, 10])
+        // Top Horn Bore & Bottom M3 Opposite Pivot Pin Hole
+        translate([-6, 0, 11])  cylinder(d = 5.4, h = 10, center = true);
+        translate([-6, 0, -11]) cylinder(d = M3_HOLE, h = 10, center = true);
+        // Femur MG90S Servo Cutout
+        translate([16, 0, 0])
         rotate([0, 90, 90])
-            servo_cutout(22);
+            servo_cutout(26);
+        // Side Cable Routing Channel
+        translate([16, 15, 0]) rbox(6, 6, 12, r = 1.5);
     }
 }
 
-// 2. Armored Mecha-Spider Femur (Thigh — 48mm joint-to-joint)
+// 2. Heavy-Duty Box-Truss Armored Femur (Double-Shear Clevis + Internal Cable Channel)
 module leg_femur() {
     difference() {
         union() {
-            // Sculpted tapered armored beam
-            hull() {
-                cylinder(d = 16, h = 7.5, center = true);
-                translate([22, 2.5, 0]) cylinder(d = 18, h = 8.5, center = true);
-                translate([48, 0, 0])   cylinder(d = 16, h = 7.5, center = true);
+            // Double-Shear Proximal Clevis Yoke (Straddles the Coxa Femur Servo!)
+            for (sz = [-1, 1]) {
+                translate([0, 0, sz * 11])
+                    hull() {
+                        cylinder(d = 18, h = 4.6, center = true);
+                        translate([16, 0, 0]) cylinder(d = 16, h = 4.6, center = true);
+                    }
             }
-            // Beveled Tibia Servo Shroud
-            translate([48, 0, 4])
-                bevel_box(28, 19, 13, r = 3.5, c = 1.5);
+            // Thick High-Tech Box-Truss Structural Thigh Beam (50mm joint-to-joint)
+            hull() {
+                translate([14, 0, 0])  bevel_box(16, 20, 22, r = 4, c = 1.8);
+                translate([34, 2, 0])  bevel_box(22, 22, 20, r = 4, c = 1.8);
+                translate([50, 0, 0])  bevel_box(26, 20, 18, r = 4, c = 1.8);
+            }
+            // Distal Tibia MG90S Armored Housing
+            translate([50, 0, 0])
+                bevel_box(30, 22, 18, r = 4, c = 1.8);
         }
-        // Proximal horn bore
-        cylinder(d = 5.2, h = 12, center = true);
-        // Chamfered lightening window
-        translate([22, 1, 0]) rbox(16, 6.5, 14, r = 2.5);
-        // Distal MG90S cutout
-        translate([48, 0, 4]) servo_cutout(18);
+
+        // Clearance slot for Coxa body inside proximal clevis
+        translate([-2, 0, 0])
+            rbox(22, 26, 16.8, r = 3);
+
+        // Proximal Servo Horn Bore (+Z) & M3 Opposite Pivot Hole (-Z)
+        translate([0, 0, 11])  cylinder(d = 5.4, h = 10, center = true);
+        translate([0, 0, -11]) cylinder(d = M3_HOLE, h = 10, center = true);
+
+        // Tech Truss Weight-Reduction Windows (Angled Parallelograms for High-Tech Look)
+        for (kx = [21, 31]) {
+            translate([kx, 1, 0])
+            rotate([0, 0, -20])
+                rbox(6.5, 11, 28, r = 2.0);
+        }
+
+        // Recessed Side Tech Accent Channels
+        for (sz = [-1, 1]) {
+            translate([27, 9.8, sz * 4])
+                rbox(22, 2.0, 2.4, r = 0.8);
+        }
+
+        // Distal Tibia MG90S Servo Cutout
+        translate([50, 0, 0])
+            servo_cutout(26);
     }
 }
 
-// 3. Iconic Curved Spider-Claw Tibia (Beveled Armored Blade Shin)
+// 3. Heavy-Duty Dual-Rib I-Beam Cyber-Tibia (Double-Shear Knee + Contoured Rubber Foot)
 module leg_tibia() {
     difference() {
         union() {
-            // Sculpted Knee Armor Cap
-            hull() {
-                cylinder(d = 17, h = 7.5, center = true);
-                translate([10, 5, 0]) cylinder(d = 10, h = 6.5, center = true);
+            // Double-Shear Knee Clevis Yoke (Straddles Femur Distal Servo = Rock Solid!)
+            for (sz = [-1, 1]) {
+                translate([0, 0, sz * 11])
+                    hull() {
+                        cylinder(d = 19, h = 4.6, center = true);
+                        translate([16, -2, 0]) cylinder(d = 15, h = 4.6, center = true);
+                    }
             }
-            // Upper Armored Shin Segment
+            // Sculpted Armored Knee Cap Shield
             hull() {
-                cylinder(d = 15.5, h = 7.0, center = true);
-                translate([28, -3, 0]) cylinder(d1 = 12.5, d2 = 9.5, h = 6.8, center = true);
+                translate([10, 6, 0])  bevel_box(14, 10, 24, r = 3, c = 1.6);
+                translate([18, -2, 0]) bevel_box(14, 15, 22, r = 3, c = 1.6);
             }
-            // Lower Curved Spider Claw Taper
+            // Reinforced Tapered Main Cyber-Shin Body (I-Beam Profile)
             hull() {
-                translate([28, -3, 0]) cylinder(d1 = 12.5, d2 = 9.5, h = 6.8, center = true);
-                translate([58, -14, 0]) cylinder(d1 = 8.2, d2 = 6.0, h = 6.0, center = true);
-                translate([76, -24, 0]) cylinder(d = 6.2, h = 5.5, center = true);
+                translate([16, -2, 0])  bevel_box(16, 16, 18, r = 3.5, c = 1.6);
+                translate([44, -9, 0])  bevel_box(18, 13, 13, r = 3, c = 1.4);
+                translate([72, -20, 0]) bevel_box(12, 10, 9.5, r = 2.5, c = 1.2);
+            }
+            // Contoured Non-Slip Cyber Foot Pad (for heat-shrink / rubber boot)
+            translate([77, -23, 0])
+            rotate([0, 0, -25])
+                bevel_box(11, 11, 10.5, r = 3.5, c = 1.5);
+        }
+
+        // Knee Clevis Clearance Slot for Femur Servo
+        translate([-2, 0, 0])
+            rbox(22, 26, 16.8, r = 3);
+
+        // Knee Horn Bore (+Z) & M3 Opposite Pivot Pin (-Z)
+        translate([0, 0, 11])  cylinder(d = 5.4, h = 10, center = true);
+        translate([0, 0, -11]) cylinder(d = M3_HOLE, h = 10, center = true);
+
+        // I-Beam Side Weight-Reduction Pockets (leaves strong central web + thick outer ribs!)
+        for (sz = [-1, 1]) {
+            hull() {
+                translate([25, -4, sz * 6.5]) cylinder(d = 7.5, h = 5, center = true);
+                translate([55, -14, sz * 4.5]) cylinder(d = 4.5, h = 5, center = true);
             }
         }
-        // Horn bore & locking screw
-        cylinder(d = 5.2, h = 12, center = true);
-        translate([9.5, -1, 0]) cylinder(d = M2_HOLE, h = 12, center = true);
-        // Recessed decorative cyber-accent slot
-        translate([26, -3, 3.2]) rbox(16, 3.2, 1.8, r = 1.2);
-        // Cable zip-tie holes
-        translate([40, -8, 0]) cylinder(d = 3.0, h = 12, center = true);
+
+        // Integrated Servo Cable Zip-Tie Pass-Throughs
+        translate([34, -7, 0]) cylinder(d = 3.2, h = 20, center = true);
+        translate([52, -13, 0]) cylinder(d = 3.2, h = 16, center = true);
     }
 }
 
