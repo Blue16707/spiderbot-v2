@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpiderBot V2 — Mô phỏng 3D Màn LCD Cảm xúc & Miệng Gắp Nhện</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    canvas { touch-action: none; }
+    .btn-active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    input[type="range"] {
+      accent-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-3 sm:p-4 m-0">
+  <div class="max-w-7xl mx-auto space-y-3">
+    <!-- Top Header & Telemetry Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+          SP2
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold leading-tight truncate">
+            SpiderBot V2 — Mô phỏng 3D Thời gian thực
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">
+            ESP32-S3 CAM + ST7789 LCD Cảm xúc + Kìm Nhện Chelicerae (MG92B) + VL53L0X
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span id="badge-mode" class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          MODE: JOYSTICK
+        </span>
+        <span id="badge-tof-front" class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          ToF Miệng: -- cm
+        </span>
+        <span id="badge-tof-bot" class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          ToF Bụng: AN TOÀN
+        </span>
+        <span id="badge-power" class="px-2.5 py-1 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          2S LiPo: 7.8V | 1.4A
+        </span>
+        <button id="btn-sound" class="px-2.5 py-1 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] transition cursor-pointer">
+          🔊 Âm thanh: BẬT
+        </button>
+      </div>
+    </div>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Left: 3D Interactive Stage (8 cols) -->
+      <div class="lg:col-span-8 flex flex-col gap-3 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden flex flex-col">
+          <!-- Camera Angle & Action Toolbar -->
+          <div class="px-3 py-2 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[var(--muted-foreground)] mr-1">Góc nhìn:</span>
+              <button data-cam="iso" class="cam-btn btn-active px-2.5 py-1 rounded-md border border-[var(--border)] cursor-pointer">3/4 Toàn thân</button>
+              <button data-cam="head" class="cam-btn px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Cận cảnh Đầu & Kìm</button>
+              <button data-cam="top" class="cam-btn px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Từ trên xuống</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <label class="flex items-center gap-1.5 cursor-pointer text-[var(--muted-foreground)]">
+                <input id="chk-laser" type="checkbox" checked class="accent-[var(--primary)]" />
+                Tia VL53L0X
+              </label>
+              <button id="btn-spawn" class="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                + Thả vật mới
+              </button>
+              <button id="btn-reset" class="px-2.5 py-1 rounded-md border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">
+                Đặt lại vị trí
+              </button>
+            </div>
+          </div>
+
+          <!-- 3D Viewport Canvas -->
+          <div class="relative w-full" style="height: 440px;">
+            <canvas id="stage3d" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-xs">
+              <div class="px-2.5 py-1 rounded-md bg-[var(--card)]/85 border border-[var(--border)] text-[var(--muted-foreground)] backdrop-blur-sm">
+                Kéo chuột để xoay 3D • Cuộn để zoom • Click lên mặt bàn để đặt vật mẫu • Phím <kbd class="px-1 rounded bg-[var(--secondary)] text-[var(--foreground)]">W A S D</kbd> lái nhện, <kbd class="px-1 rounded bg-[var(--secondary)] text-[var(--foreground)]">Space</kbd> đớp kìm
+              </div>
+              <div id="status-toast" class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] font-medium opacity-0 transition-opacity duration-300">
+                Đã gắp vật!
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Row under 3D Stage: Live LCD Preview + Live FPV OV2640 Camera -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <!-- Enlarged ST7789 LCD Emotion Monitor -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">Màn hình LCD Đầu Nhện (ST7789 IPS)</span>
+              <span id="lcd-emotion-label" class="font-mono text-[var(--muted-foreground)]">IDLE</span>
+            </div>
+            <div class="flex items-center justify-center bg-black rounded-lg p-2 border border-[var(--border)]">
+              <canvas id="lcdPreview" width="280" height="150" class="w-full max-w-[280px] h-[150px] rounded"></canvas>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-xs">
+              <button data-emo="idle" class="emo-btn btn-active py-1 rounded border border-[var(--border)] cursor-pointer">Bình thường</button>
+              <button data-emo="hunt" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Săn mồi</button>
+              <button data-emo="happy" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Vui vẻ</button>
+              <button data-emo="love" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Chủ nhân</button>
+              <button data-emo="music" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Nghe nhạc</button>
+              <button data-emo="angry" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Đớp mạnh</button>
+              <button data-emo="shock" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Hết hồn</button>
+              <button data-emo="sleep" class="emo-btn py-1 rounded border border-[var(--border)] hover:bg-[var(--secondary)] cursor-pointer">Ngủ gật</button>
+            </div>
+          </div>
+
+          <!-- Live OV2640 120° FPV Camera Feed -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">Camera FPV Trán Nhện (OV2640 120°)</span>
+              <span class="font-mono text-[var(--success)]">● LIVE 30fps</span>
+            </div>
+            <div class="relative flex items-center justify-center bg-black rounded-lg overflow-hidden border border-[var(--border)]">
+              <canvas id="fpvCanvas" width="320" height="190" class="w-full h-[190px] block"></canvas>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Góc nhìn thực tế từ trán nhện: thấy rõ 2 mũi kìm ở mép dưới để canh tâm gắp vật.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Controls & Hardware Simulation (4 cols) -->
+      <div class="lg:col-span-4 flex flex-col gap-3 min-w-0">
+        <!-- NFC Base Station Card Tapper -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+              1. Trạm Đế Quẹt Thẻ NFC (PN532)
+            </h2>
+            <span class="text-xs font-mono text-[var(--muted-foreground)]">ESP-NOW &lt;5ms</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button data-nfc="manual" class="nfc-btn btn-active p-2 rounded-lg border border-[var(--border)] text-left cursor-pointer transition">
+              <div class="font-semibold">🟦 Thẻ Lái Tay</div>
+              <div class="opacity-80">Joystick + Kìm</div>
+            </button>
+            <button data-nfc="hunt" class="nfc-btn p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-left cursor-pointer transition">
+              <div class="font-semibold">🟥 Tự Săn & Gắp</div>
+              <div class="text-[var(--muted-foreground)]">Nhìn → Tiến → Đớp</div>
+            </button>
+            <button data-nfc="music" class="nfc-btn p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-left cursor-pointer transition">
+              <div class="font-semibold">🟪 Nhạc & Nhảy</div>
+              <div class="text-[var(--muted-foreground)]">I2S 120 BPM</div>
+            </button>
+            <button data-nfc="wave" class="nfc-btn p-2 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-left cursor-pointer transition">
+              <div class="font-semibold">🟨 Chào & Vẫy</div>
+              <div class="text-[var(--muted-foreground)]">Mắt yêu thương</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Virtual Joystick + Quick Actions -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+            2. Điều khiển 4 Chân & Miệng Gắp
+          </h2>
+
+          <div class="flex items-center justify-between gap-3">
+            <!-- D-Pad / Joystick -->
+            <div class="grid grid-cols-3 gap-1.5 w-36 shrink-0 text-xs">
+              <div></div>
+              <button data-move="fwd" class="move-btn h-10 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:opacity-80 font-bold cursor-pointer">▲</button>
+              <div></div>
+              <button data-move="left" class="move-btn h-10 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:opacity-80 font-bold cursor-pointer">◀</button>
+              <button id="btn-crouch" class="h-10 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] font-semibold cursor-pointer" title="Hạ thấp thân trước">Cúi</button>
+              <button data-move="right" class="move-btn h-10 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:opacity-80 font-bold cursor-pointer">▶</button>
+              <div></div>
+              <button data-move="back" class="move-btn h-10 rounded-lg border border-[var(--border)] bg-[var(--secondary)] hover:opacity-80 font-bold cursor-pointer">▼</button>
+              <div></div>
+            </div>
+
+            <!-- Grab / Release Big Buttons -->
+            <div class="flex-1 flex flex-col gap-2 text-xs">
+              <button id="btn-bite" class="w-full py-2.5 px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold hover:opacity-90 cursor-pointer transition">
+                🕷️ Đớp / Gắp vật (Space)
+              </button>
+              <button id="btn-release" class="w-full py-2 px-3 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] font-medium cursor-pointer transition">
+                🔓 Mở kìm thả vật
+              </button>
+              <button id="btn-edge-test" class="w-full py-1.5 px-3 rounded-lg border border-[var(--border)] hover:bg-[var(--secondary)] text-[var(--muted-foreground)] cursor-pointer transition">
+                ⚠️ Thử cảm biến mép bàn
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct PCA9685 Servo Control for Spider Mouth -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
+              3. Cơ cấu Miệng Nhện (PCA9685)
+            </h2>
+            <span class="font-mono text-[var(--muted-foreground)]">I2C 0x40</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span><strong>CH13:</strong> Độ mở Kìm (Chelicerae)</span>
+                <span id="val-ch13" class="font-mono">70% (52mm)</span>
+              </div>
+              <input id="sl-jaw" type="range" min="0" max="100" value="70" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span><strong>CH12:</strong> Góc gập Cụm Kìm (Pitch)</span>
+                <span id="val-ch12" class="font-mono">12°</span>
+              </div>
+              <input id="sl-pitch" type="range" min="-10" max="45" value="12" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span><strong>CH14:</strong> Xúc tu phụ (Pedipalps)</span>
+                <span id="val-ch14" class="font-mono">Tự động</span>
+              </div>
+              <input id="sl-palp" type="range" min="0" max="100" value="50" class="w-full" />
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--border)] grid grid-cols-2 gap-2 font-mono text-[var(--muted-foreground)]">
+            <div class="bg-[var(--secondary)]/60 rounded p-2">
+              <div class="text-[var(--foreground)] font-semibold">12 Servo Chân</div>
+              <div id="leg-status">CH0–CH11: Đứng cân bằng</div>
+            </div>
+            <div class="bg-[var(--secondary)]/60 rounded p-2">
+              <div class="text-[var(--foreground)] font-semibold">Trạng thái Kìm</div>
+              <div id="grab-status">Đang mở (Chờ vật)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. WEB AUDIO API SYNTHESIZER (NFC Beep, Chomp, Alarm, Music Dance Beat)
+    // =========================================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.08, type = 'sine', gainVal = 0.08, slideTo = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, ctx.currentTime + dur);
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    }
+
+    function sfxNFC() {
+      playTone(880, 0.07, 'sine', 0.08);
+      setTimeout(() => playTone(1320, 0.11, 'sine', 0.08), 75);
+    }
+    function sfxChomp() {
+      playTone(220, 0.07, 'sawtooth', 0.07, 90);
+      setTimeout(() => playTone(520, 0.08, 'triangle', 0.06, 760), 60);
+    }
+    function sfxAlarm() {
+      playTone(950, 0.08, 'square', 0.06, 620);
+      setTimeout(() => playTone(950, 0.08, 'square', 0.06, 620), 110);
+    }
+
+    let beatTimer = 0;
+    let beatStep = 0;
+    const bassNotes = [130.8, 130.8, 164.8, 196.0, 146.8, 146.8, 196.0, 220.0];
+    function updateMusicBeat(dt) {
+      if (state.mode !== 'music') return;
+      beatTimer += dt;
+      if (beatTimer >= 0.25) { // 120 BPM eighth notes
+        beatTimer -= 0.25;
+        if (soundEnabled) {
+          if (beatStep % 2 === 0) playTone(95, 0.09, 'sine', 0.09, 42); // kick
+          else playTone(900, 0.03, 'triangle', 0.03, 300); // hat
+          playTone(bassNotes[beatStep % bassNotes.length], 0.14, 'triangle', 0.05);
+        }
+        beatStep++;
+      }
+    }
+
+    // =========================================================================
+    // 2. SPIDERBOT V2 SIMULATION STATE
+    // =========================================================================
+    const TABLE_W = 210; // half-width (mm) => 420mm total
+    const TABLE_D = 175; // half-depth (mm) => 350mm total
+
+    const state = {
+      x: -35,
+      z: -15,
+      yaw: 0.25, // radians, 0 = +Z
+      bodyY: 46,
+      targetBodyY: 46,
+      bodyPitch: 0,
+      bodyRoll: 0,
+      gaitPhase: 0,
+      speed: 0,
+      turnRate: 0,
+      crouching: false,
+
+      // Head & Spider Mouth (PCA9685)
+      jawOpen: 0.70,       // CH13: 0 (closed) .. 1 (open 75mm)
+      targetJawOpen: 0.70,
+      jawPitch: 12,        // CH12: -10 .. +45 deg
+      targetJawPitch: 12,
+      palpAngle: 0.5,      // CH14: 0 .. 1
+      manualPalp: false,
+
+      // Emotions & Modes
+      mode: 'manual',      // manual | hunt | music | wave
+      emotion: 'idle',     // idle | hunt | happy | love | music | angry | shock | sleep
+      blinkTimer: 2.2,
+      blinkProgress: 0,
+      lookX: 0,
+      lookY: 0,
+      time: 0,
+
+      // Sensors & Grabbing
+      tofFrontCm: 25,
+      tofBottomDanger: false,
+      edgeBrakeTimer: 0,
+      showLaser: true,
+      heldItem: null,
+
+      // Hunt FSM
+      huntStage: 'seek',   // seek | approach | lower | bite | lift | celebrate
+      huntWait: 0,
+
+      // Camera Orbit
+      camYaw: -0.62,
+      camPitch: 0.46,
+      camDist: 380,
+      camTargetX: 0,
+      camTargetY: 32,
+      camTargetZ: 0,
+      camPreset: 'iso',
+    };
+
+    const items = [
+      { id: 1, x: 75, z: 35, y: 11, size: 11, color: '#f59e0b', label: 'Khối gỗ 25g', shape: 'cube' },
+      { id: 2, x: -75, z: 70, y: 10, size: 10, color: '#ef4444', label: 'Viên kẹo đỏ', shape: 'sphere' },
+      { id: 3, x: 95, z: -55, y: 10, size: 10, color: '#10b981', label: 'Bóng xanh', shape: 'sphere' },
+    ];
+
+    const keys = { w: false, s: false, a: false, d: false };
+    const moveBtnState = { fwd: false, back: false, left: false, right: false };
+
+    function showToast(msg) {
+      const el = document.getElementById('status-toast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    // =========================================================================
+    // 3. 3D MATH & PROJECTION HELPERS
+    // =========================================================================
+    function localToWorld(lx, ly, lz) {
+      const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+      const cp = Math.cos(state.bodyPitch), sp = Math.sin(state.bodyPitch);
+      // Apply pitch around X
+      const y1 = ly * cp - lz * sp;
+      const z1 = ly * sp + lz * cp;
+      // Apply yaw around Y
+      const wx = state.x + lx * cy + z1 * sy;
+      const wy = state.bodyY + y1;
+      const wz = state.z - lx * sy + z1 * cy;
+      return { x: wx, y: wy, z: wz };
+    }
+
+    function getCheliceraePoint(lx, ly, lz) {
+      // Pivot at head chin: (0, -8, +52) in body frame
+      const rad = (state.jawPitch * Math.PI) / 180;
+      const c = Math.cos(rad), s = Math.sin(rad);
+      const py = ly * c - lz * s;
+      const pz = ly * s + lz * c;
+      return localToWorld(lx, -6 + py, 52 + pz);
+    }
+
+    function makeCamera(eye, target, fov, w, h) {
+      const fx = target.x - eye.x, fy = target.y - eye.y, fz = target.z - eye.z;
+      const fl = Math.hypot(fx, fy, fz) || 1;
+      const F = { x: fx / fl, y: fy / fl, z: fz / fl };
+      // Right = normalize(cross(Up(0,1,0), F)) -> using standard screen right
+      let rx = F.z, ry = 0, rz = -F.x;
+      const rl = Math.hypot(rx, rz) || 1;
+      const R = { x: rx / rl, y: 0, z: rz / rl };
+      // True Up = cross(F, R)
+      const U = {
+        x: F.y * R.z - F.z * R.y,
+        y: F.z * R.x - F.x * R.z,
+        z: F.x * R.y - F.y * R.x,
+      };
+      const scale = (h * 0.5) / Math.tan((fov * Math.PI) / 360);
+      return {
+        eye, F, R, U, scale, w, h,
+        project(p) {
+          const dx = p.x - eye.x, dy = p.y - eye.y, dz = p.z - eye.z;
+          const z = dx * F.x + dy * F.y + dz * F.z;
+          if (z <= 2) return null;
+          const x = dx * R.x + dy * R.y + dz * R.z;
+          const y = dx * U.x + dy * U.y + dz * U.z;
+          return {
+            x: w * 0.5 + (x * scale) / z,
+            y: h * 0.5 - (y * scale) / z,
+            z,
+            scale: scale / z,
+          };
+        }
+      };
+    }
+
+    // =========================================================================
+    // 4. SPIDER EYE RENDERER (Shared for LCD Preview & 3D Head Quad)
+    // =========================================================================
+    function getEmotionPalette(emo) {
+      switch (emo) {
+        case 'hunt':  return { main: '#38bdf8', glow: 'rgba(56,189,248,0.45)', accent: '#facc15' };
+        case 'happy': return { main: '#34d399', glow: 'rgba(52,211,153,0.45)', accent: '#a7f3d0' };
+        case 'love':  return { main: '#fb7185', glow: 'rgba(251,113,133,0.50)', accent: '#fda4af' };
+        case 'music': return { main: '#c084fc', glow: 'rgba(192,132,252,0.50)', accent: '#38bdf8' };
+        case 'angry': return { main: '#f87171', glow: 'rgba(248,113,113,0.55)', accent: '#fbbf24' };
+        case 'shock': return { main: '#fbbf24', glow: 'rgba(251,191,36,0.55)', accent: '#ef4444' };
+        case 'sleep': return { main: '#64748b', glow: 'rgba(100,116,139,0.25)', accent: '#94a3b8' };
+        default:      return { main: '#22d3ee', glow: 'rgba(34,211,238,0.45)', accent: '#a5f3fc' };
+      }
+    }
+
+    function drawSpiderLCD(ctx, w, h) {
+      const pal = getEmotionPalette(state.emotion);
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle scanlines
+      ctx.fillStyle = 'rgba(255,255,255,0.025)';
+      for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
+
+      // Border glow
+      ctx.strokeStyle = pal.main;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(3, 3, w - 6, h - 6);
+
+      const cx = w / 2;
+      const cy = h / 2 + 4;
+      const blink = state.emotion === 'sleep' ? 0.92 : state.blinkProgress;
+      const openScale = Math.max(0.08, 1 - blink);
+
+      // Jumping Spider 4-eye layout: 2 large center eyes + 2 smaller side eyes
+      const eyes = [
+        { x: cx - w * 0.17, y: cy, r: h * 0.25, side: -1, primary: true },
+        { x: cx + w * 0.17, y: cy, r: h * 0.25, side: 1, primary: true },
+        { x: cx - w * 0.37, y: cy - h * 0.08, r: h * 0.115, side: -1, primary: false },
+        { x: cx + w * 0.37, y: cy - h * 0.08, r: h * 0.115, side: 1, primary: false },
+      ];
+
+      ctx.save();
+      ctx.shadowColor = pal.main;
+      ctx.shadowBlur = 14;
+
+      if (state.emotion === 'happy') {
+        // Happy squinting arcs ^ ^
+        ctx.strokeStyle = pal.main;
+        ctx.lineCap = 'round';
+        eyes.forEach(e => {
+          ctx.lineWidth = e.primary ? 7 : 4;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y + e.r * 0.3, e.r * 0.78, Math.PI * 1.15, Math.PI * 1.85);
+          ctx.stroke();
+        });
+      } else if (state.emotion === 'love') {
+        // Heart eyes
+        ctx.fillStyle = pal.main;
+        eyes.forEach(e => {
+          const s = e.r * (0.85 + 0.08 * Math.sin(state.time * 8));
+          ctx.beginPath();
+          ctx.moveTo(e.x, e.y + s * 0.65);
+          ctx.bezierCurveTo(e.x - s, e.y, e.x - s, e.y - s * 0.85, e.x, e.y - s * 0.28);
+          ctx.bezierCurveTo(e.x + s, e.y - s * 0.85, e.x + s, e.y, e.x, e.y + s * 0.65);
+          ctx.fill();
+        });
+      } else if (state.emotion === 'music') {
+        // Equalizer bars + bouncing eyes
+        const bars = 12;
+        const bw = (w - 36) / bars;
+        for (let i = 0; i < bars; i++) {
+          const bh = 10 + Math.abs(Math.sin(state.time * 9 + i * 0.7)) * 22;
+          ctx.fillStyle = i % 2 === 0 ? pal.main : pal.accent;
+          ctx.fillRect(18 + i * bw + 2, h - 10 - bh, bw - 4, bh);
+        }
+        eyes.forEach(e => {
+          const bounce = Math.sin(state.time * 12.5) * 4;
+          ctx.fillStyle = pal.main;
+          ctx.beginPath();
+          ctx.ellipse(e.x, e.y - 10 + bounce, e.r * 0.85, e.r * 0.75 * openScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#070b14';
+          ctx.beginPath();
+          ctx.arc(e.x, e.y - 10 + bounce, e.r * 0.35, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        // Expressive Jumping-Spider Glowing Eyes (idle, hunt, angry, shock, sleep)
+        eyes.forEach(e => {
+          const rx = e.r * (state.emotion === 'shock' ? 1.12 : 0.92);
+          const ry = e.r * openScale * (state.emotion === 'shock' ? 1.15 : 0.95);
+
+          ctx.fillStyle = pal.main;
+          ctx.beginPath();
+          ctx.ellipse(e.x, e.y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (openScale > 0.25) {
+            const pRatio = state.emotion === 'hunt' ? 0.30 : state.emotion === 'shock' ? 0.22 : 0.44;
+            const px = e.x + state.lookX * e.r * 0.35;
+            const py = e.y + state.lookY * e.r * 0.30;
+            ctx.fillStyle = '#050811';
+            ctx.beginPath();
+            ctx.arc(px, py, e.r * pRatio, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cute specular catchlight
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(px - e.r * 0.22, py - e.r * 0.22, e.r * 0.18, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Angry eyebrows
+          if (state.emotion === 'angry' && e.primary) {
+            ctx.fillStyle = '#070b14';
+            ctx.beginPath();
+            ctx.moveTo(e.x - e.r * 1.1, e.y - e.r * 1.1);
+            ctx.lineTo(e.x + e.r * 1.1, e.y - e.r * 1.1);
+            ctx.lineTo(e.x + e.side * e.r * 1.1, e.y - e.r * 0.15);
+            ctx.lineTo(e.x - e.side * e.r * 1.1, e.y - e.r * 0.65);
+            ctx.closePath();
+            ctx.fill();
+          }
+        });
+      }
+
+      if (state.emotion === 'sleep') {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 14px monospace';
+        const zOff = (state.time * 18) % 16;
+        ctx.fillText('Zzz', w - 42, 26 - zOff * 0.4);
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 5. SIMULATION PHYSICS, GAIT, AUTO-HUNT & GRABBING LOGIC
+    // =========================================================================
+    function findNearestItem() {
+      let best = null, bestD = Infinity;
+      for (const it of items) {
+        if (it === state.heldItem) continue;
+        const d = Math.hypot(it.x - state.x, it.z - state.z);
+        if (d < bestD) { bestD = d; best = it; }
+      }
+      return best;
+    }
+
+    function getMouthTipWorld() {
+      return getCheliceraePoint(0, -10, 34);
+    }
+
+    function tryGrabItem() {
+      if (state.heldItem) return;
+      const tip = getMouthTipWorld();
+      let grabbed = null;
+      for (const it of items) {
+        const d = Math.hypot(it.x - tip.x, it.z - tip.z);
+        if (d < 34) { grabbed = it; break; }
+      }
+      state.targetJawOpen = 0.16; // Soft Bite Limit
+      sfxChomp();
+      if (grabbed) {
+        state.heldItem = grabbed;
+        state.emotion = 'happy';
+        state.targetJawPitch = 4;
+        syncEmotionButtons();
+        showToast(`🕷️ Đã gắp thành công: ${grabbed.label}!`);
+      } else {
+        state.emotion = 'angry';
+        syncEmotionButtons();
+        setTimeout(() => {
+          if (state.mode === 'manual' && !state.heldItem) {
+            state.emotion = 'idle';
+            syncEmotionButtons();
+          }
+        }, 650);
+      }
+    }
+
+    function releaseItem() {
+      if (state.heldItem) {
+        const tip = getMouthTipWorld();
+        state.heldItem.x = tip.x;
+        state.heldItem.z = tip.z;
+        state.heldItem.y = state.heldItem.size;
+        showToast(`Đã thả ${state.heldItem.label} xuống bàn`);
+        state.heldItem = null;
+      }
+      state.targetJawOpen = 0.85;
+      state.targetJawPitch = 12;
+      playTone(420, 0.06, 'sine', 0.05, 620);
+    }
+
+    function updateSimulation(dt) {
+      state.time += dt;
+      updateMusicBeat(dt);
+
+      // Blink timer
+      state.blinkTimer -= dt;
+      if (state.blinkTimer <= 0) {
+        state.blinkProgress = Math.min(1, state.blinkProgress + dt * 11);
+        if (state.blinkProgress >= 1) {
+          state.blinkTimer = 2.0 + Math.random() * 2.8;
+        }
+      } else if (state.blinkProgress > 0) {
+        state.blinkProgress = Math.max(0, state.blinkProgress - dt * 11);
+      }
+
+      // Compute manual / AI movement
+      let desiredSpeed = 0;
+      let desiredTurn = 0;
+
+      if (state.edgeBrakeTimer > 0) {
+        state.edgeBrakeTimer -= dt;
+        desiredSpeed = -55; // Auto reverse away from table edge!
+      } else if (state.mode === 'manual') {
+        if (keys.w || moveBtnState.fwd) desiredSpeed += 72;
+        if (keys.s || moveBtnState.back) desiredSpeed -= 58;
+        if (keys.a || moveBtnState.left) desiredTurn -= 1.8;
+        if (keys.d || moveBtnState.right) desiredTurn += 1.8;
+        state.targetBodyY = state.crouching ? 30 : 46;
+        state.bodyPitch += ((state.crouching ? 0.16 : 0) - state.bodyPitch) * Math.min(1, dt * 8);
+      } else if (state.mode === 'hunt') {
+        runAutoHunt(dt);
+        desiredSpeed = state.speed;
+        desiredTurn = state.turnRate;
+      } else if (state.mode === 'music') {
+        state.emotion = 'music';
+        state.targetBodyY = 44 + Math.sin(state.time * 12.56) * 8;
+        state.bodyRoll = Math.sin(state.time * 6.28) * 0.12;
+        state.bodyPitch = Math.cos(state.time * 6.28) * 0.08;
+        state.targetJawOpen = 0.35 + 0.35 * Math.abs(Math.sin(state.time * 6.28));
+        state.targetJawPitch = 10 + Math.sin(state.time * 12.56) * 10;
+        desiredTurn = Math.sin(state.time * 1.5) * 0.5;
+      } else if (state.mode === 'wave') {
+        state.emotion = 'love';
+        state.targetBodyY = 50;
+        state.bodyPitch = -0.14; // Tilt nose up proudly
+        state.targetJawOpen = 0.45 + 0.12 * Math.sin(state.time * 5);
+        state.targetJawPitch = 0;
+      }
+
+      if (state.mode !== 'music') state.bodyRoll *= 0.9;
+
+      // Apply movement + VL53L0X bottom anti-drop edge interlock
+      if (state.mode !== 'hunt') {
+        state.speed += (desiredSpeed - state.speed) * Math.min(1, dt * 10);
+        state.turnRate += (desiredTurn - state.turnRate) * Math.min(1, dt * 10);
+      }
+
+      state.yaw += state.turnRate * dt;
+      const nx = state.x + Math.sin(state.yaw) * state.speed * dt;
+      const nz = state.z + Math.cos(state.yaw) * state.speed * dt;
+
+      // Check table edge (VL53L0X under belly at front +42mm)
+      const bellyX = nx + Math.sin(state.yaw) * 45;
+      const bellyZ = nz + Math.cos(state.yaw) * 45;
+      const nearEdge = Math.abs(bellyX) > TABLE_W - 18 || Math.abs(bellyZ) > TABLE_D - 18;
+
+      if (nearEdge && state.speed > 0 && state.edgeBrakeTimer <= 0) {
+        state.tofBottomDanger = true;
+        state.edgeBrakeTimer = 0.55;
+        state.emotion = 'shock';
+        syncEmotionButtons();
+        sfxAlarm();
+        showToast('⚠️ VL53L0X phát hiện mép bàn! Phanh gấp & lùi lại!');
+      } else {
+        if (state.edgeBrakeTimer <= 0) state.tofBottomDanger = false;
+        state.x = Math.max(-TABLE_W + 42, Math.min(TABLE_W - 42, nx));
+        state.z = Math.max(-TABLE_D + 42, Math.min(TABLE_D - 42, nz));
+      }
+
+      // Gait phase advances with linear or rotational speed
+      const moveMag = Math.abs(state.speed) / 48 + Math.abs(state.turnRate) * 1.4;
+      if (moveMag > 0.05) {
+        state.gaitPhase += dt * (4.5 + moveMag * 3.5);
+      }
+
+      // Smooth servo interpolation
+      state.bodyY += (state.targetBodyY - state.bodyY) * Math.min(1, dt * 8);
+      state.jawOpen += (state.targetJawOpen - state.jawOpen) * Math.min(1, dt * 12);
+      state.jawPitch += (state.targetJawPitch - state.jawPitch) * Math.min(1, dt * 10);
+      if (!state.manualPalp) {
+        state.palpAngle = state.heldItem ? 0.18 : 0.5 + 0.18 * Math.sin(state.time * 4.5);
+      }
+
+      // Keep held item locked between chelicerae tips
+      if (state.heldItem) {
+        const holdPos = getCheliceraePoint(0, -10, 32);
+        state.heldItem.x = holdPos.x;
+        state.heldItem.y = Math.max(state.heldItem.size, holdPos.y);
+        state.heldItem.z = holdPos.z;
+      }
+
+      // Compute front VL53L0X distance & eye tracking
+      const mouthOrigin = getCheliceraePoint(0, -4, 4);
+      const fwdX = Math.sin(state.yaw), fwdZ = Math.cos(state.yaw);
+      let minDist = 40; // cm max display
+      let lookTargetX = 0, lookTargetY = 0;
+
+      if (state.heldItem) {
+        minDist = 2.4;
+        lookTargetY = 0.5;
+      } else {
+        const nearest = findNearestItem();
+        if (nearest) {
+          const dx = nearest.x - mouthOrigin.x;
+          const dz = nearest.z - mouthOrigin.z;
+          const along = dx * fwdX + dz * fwdZ;
+          const side = dx * fwdZ - dz * fwdX;
+          if (along > 0 && Math.abs(side) < 42) {
+            minDist = Math.max(2.0, (along - nearest.size) / 10);
+          }
+          // Eyes subtly glance toward nearest item
+          lookTargetX = Math.max(-1, Math.min(1, side / 80));
+          lookTargetY = Math.max(-0.6, Math.min(0.8, (30 - along) / 120));
+        }
+      }
+      state.tofFrontCm = minDist;
+      state.lookX += (lookTargetX - state.lookX) * Math.min(1, dt * 6);
+      state.lookY += (lookTargetY - state.lookY) * Math.min(1, dt * 6);
+
+      // Update UI readouts
+      updateHUD();
+    }
+
+    function runAutoHunt(dt) {
+      if (state.heldItem && state.huntStage !== 'lift' && state.huntStage !== 'celebrate') {
+        state.huntStage = 'lift';
+        state.huntWait = 0;
+      }
+      const target = findNearestItem();
+      if (!target && !state.heldItem) {
+        state.speed = 0; state.turnRate = 0;
+        state.emotion = 'idle';
+        return;
+      }
+
+      if (state.huntStage === 'seek' || state.huntStage === 'approach') {
+        state.emotion = 'hunt';
+        state.targetJawOpen = 0.92;
+        state.targetJawPitch = 28;
+        state.targetBodyY = 38;
+        state.bodyPitch += (0.10 - state.bodyPitch) * Math.min(1, dt * 6);
+
+        const dx = target.x - state.x;
+        const dz = target.z - state.z;
+        const dist = Math.hypot(dx, dz);
+        const desiredYaw = Math.atan2(dx, dz);
+        let diff = desiredYaw - state.yaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+
+        if (Math.abs(diff) > 0.14) {
+          state.turnRate = Math.sign(diff) * Math.min(2.0, Math.abs(diff) * 3.0);
+          state.speed = 14;
+        } else {
+          state.turnRate = diff * 2.5;
+          // Target mouth tip is ~85mm ahead of center
+          if (dist > 84) {
+            state.speed = Math.min(72, (dist - 76) * 2.2);
+          } else {
+            state.speed = 0;
+            state.turnRate = 0;
+            state.huntStage = 'lower';
+            state.huntWait = 0.35;
+          }
+        }
+      } else if (state.huntStage === 'lower') {
+        state.speed = 0; state.turnRate = 0;
+        state.targetBodyY = 30;
+        state.targetJawPitch = 36;
+        state.bodyPitch += (0.18 - state.bodyPitch) * Math.min(1, dt * 8);
+        state.huntWait -= dt;
+        if (state.huntWait <= 0) {
+          tryGrabItem();
+          state.huntStage = 'lift';
+          state.huntWait = 1.6;
+        }
+      } else if (state.huntStage === 'lift') {
+        state.speed = 0; state.turnRate = 0;
+        state.targetBodyY = 50;
+        state.targetJawPitch = -4;
+        state.bodyPitch += (-0.12 - state.bodyPitch) * Math.min(1, dt * 6);
+        state.huntWait -= dt;
+        if (state.huntWait <= 0) {
+          // Drop item gently and wait before next hunt
+          releaseItem();
+          state.huntStage = 'celebrate';
+          state.huntWait = 1.4;
+        }
+      } else if (state.huntStage === 'celebrate') {
+        state.speed = -35;
+        state.turnRate = 0.8;
+        state.huntWait -= dt;
+        if (state.huntWait <= 0) {
+          state.huntStage = 'seek';
+        }
+      }
+    }
+
+    function updateHUD() {
+      const modeNames = { manual: 'LÁI JOYSTICK', hunt: 'TỰ SĂN & GẮP', music: 'NHẠC & NHẢY', wave: 'CHÀO KHÁCH' };
+      document.getElementById('badge-mode').textContent = `MODE: ${modeNames[state.mode]}`;
+      const tofEl = document.getElementById('badge-tof-front');
+      tofEl.textContent = `ToF Miệng: ${state.tofFrontCm < 39 ? state.tofFrontCm.toFixed(1) + ' cm' : '>40 cm'}`;
+      tofEl.style.color = state.tofFrontCm <= 5.5 ? 'var(--success)' : '';
+
+      const botEl = document.getElementById('badge-tof-bot');
+      botEl.textContent = state.tofBottomDanger ? 'ToF Bụng: ⚠️ MÉP BÀN!' : 'ToF Bụng: AN TOÀN';
+      botEl.style.color = state.tofBottomDanger ? 'var(--error)' : '';
+
+      const amps = (1.1 + (Math.abs(state.speed) > 2 ? 1.4 : 0) + (state.heldItem ? 0.9 : 0) + (state.mode === 'music' ? 1.1 : 0)).toFixed(1);
+      document.getElementById('badge-power').textContent = `2S LiPo: 7.8V | ${amps}A`;
+
+      document.getElementById('lcd-emotion-label').textContent = state.emotion.toUpperCase();
+      document.getElementById('val-ch13').textContent = `${Math.round(state.jawOpen * 100)}% (${Math.round(state.jawOpen * 75)}mm)`;
+      document.getElementById('val-ch12').textContent = `${Math.round(state.jawPitch)}°`;
+      document.getElementById('grab-status').textContent = state.heldItem
+        ? `Đang kẹp: ${state.heldItem.label}`
+        : state.jawOpen < 0.25 ? 'Kìm đã khép' : 'Đang mở (Chờ vật)';
+      document.getElementById('leg-status').textContent =
+        state.mode === 'wave' ? 'CH3–CH5: Đang vẫy chào'
+        : state.mode === 'music' ? 'CH0–CH11: Nhún 120 BPM'
+        : Math.abs(state.speed) > 3 || Math.abs(state.turnRate) > 0.1 ? 'CH0–CH11: Gait 4 chân'
+        : state.crouching ? 'CH0–CH11: Hạ thấp gắp' : 'CH0–CH11: Đứng cân bằng';
+
+      // Sync sliders if driven by AI
+      if (state.mode !== 'manual') {
+        document.getElementById('sl-jaw').value = Math.round(state.jawOpen * 100);
+        document.getElementById('sl-pitch').value = Math.round(state.jawPitch);
+      }
+    }
+
+    // =========================================================================
+    // 6. 3D RENDERER (SpiderBot + Table + Chelicerae + LCD + FPV Camera)
+    // =========================================================================
+    const stageCanvas = document.getElementById('stage3d');
+    const stageCtx = stageCanvas.getContext('2d');
+    const lcdCanvas = document.getElementById('lcdPreview');
+    const lcdCtx = lcdCanvas.getContext('2d');
+    const fpvCanvas = document.getElementById('fpvCanvas');
+    const fpvCtx = fpvCanvas.getContext('2d');
+
+    function isLightTheme() {
+      return document.documentElement.classList.contains('light');
+    }
+
+    function drawScene(ctx, cam, isFPV = false) {
+      const w = cam.w, h = cam.h;
+      const light = isLightTheme();
+
+      // Background
+      if (isFPV) {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#0f172a');
+        bg.addColorStop(0.45, '#1e293b');
+        bg.addColorStop(1, '#090d16');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, light ? '#e2e8f0' : '#0b1120');
+        bg.addColorStop(1, light ? '#f8fafc' : '#111827');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      const drawList = []; // Painter's algorithm: { z, fn }
+
+      function pushPoly(pts3d, fill, stroke = null, lw = 1) {
+        const proj = pts3d.map(p => cam.project(p));
+        if (proj.some(p => !p)) return;
+        const avgZ = proj.reduce((s, p) => s + p.z, 0) / proj.length;
+        drawList.push({
+          z: avgZ,
+          fn: () => {
+            ctx.beginPath();
+            ctx.moveTo(proj[0].x, proj[0].y);
+            for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+            ctx.closePath();
+            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+          }
+        });
+      }
+
+      function pushLine(a, b, color, width, dash = null) {
+        const pa = cam.project(a), pb = cam.project(b);
+        if (!pa || !pb) return;
+        const avgZ = (pa.z + pb.z) * 0.5;
+        drawList.push({
+          z: avgZ,
+          fn: () => {
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.lineWidth = Math.max(1, width * ((pa.scale + pb.scale) * 0.5));
+            ctx.lineCap = 'round';
+            if (dash) ctx.setLineDash(dash);
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+            ctx.restore();
+          }
+        });
+      }
+
+      function pushSphere(p, radius, fill, stroke = null) {
+        const pp = cam.project(p);
+        if (!pp) return;
+        const r = Math.max(1.5, radius * pp.scale);
+        drawList.push({
+          z: pp.z,
+          fn: () => {
+            ctx.beginPath();
+            ctx.arc(pp.x, pp.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+            if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+          }
+        });
+      }
+
+      // 1) Workbench Table
+      const tableCorners = [
+        { x: -TABLE_W, y: 0, z: -TABLE_D },
+        { x: TABLE_W, y: 0, z: -TABLE_D },
+        { x: TABLE_W, y: 0, z: TABLE_D },
+        { x: -TABLE_W, y: 0, z: TABLE_D },
+      ];
+      const tableFill = isFPV ? '#1e293b' : (light ? '#cbd5e1' : '#1e293b');
+      const tableEdge = isFPV ? '#38bdf8' : (light ? '#94a3b8' : '#334155');
+      pushPoly(tableCorners, tableFill, tableEdge, 2);
+
+      // Table grid lines
+      const gridColor = isFPV ? 'rgba(56,189,248,0.16)' : (light ? 'rgba(15,23,42,0.08)' : 'rgba(148,163,184,0.12)');
+      for (let gx = -180; gx <= 180; gx += 45) {
+        pushLine({ x: gx, y: 0.2, z: -TABLE_D }, { x: gx, y: 0.2, z: TABLE_D }, gridColor, 1);
+      }
+      for (let gz = -140; gz <= 140; gz += 45) {
+        pushLine({ x: -TABLE_W, y: 0.2, z: gz }, { x: TABLE_W, y: 0.2, z: gz }, gridColor, 1);
+      }
+
+      // Safety danger border stripe on table edge
+      const warnColor = 'rgba(239, 68, 68, 0.35)';
+      const inner = 16;
+      pushLine({ x: -TABLE_W + inner, y: 0.4, z: -TABLE_D + inner }, { x: TABLE_W - inner, y: 0.4, z: -TABLE_D + inner }, warnColor, 2, [6, 6]);
+      pushLine({ x: TABLE_W - inner, y: 0.4, z: -TABLE_D + inner }, { x: TABLE_W - inner, y: 0.4, z: TABLE_D - inner }, warnColor, 2, [6, 6]);
+      pushLine({ x: TABLE_W - inner, y: 0.4, z: TABLE_D - inner }, { x: -TABLE_W + inner, y: 0.4, z: TABLE_D - inner }, warnColor, 2, [6, 6]);
+      pushLine({ x: -TABLE_W + inner, y: 0.4, z: TABLE_D - inner }, { x: -TABLE_W + inner, y: 0.4, z: -TABLE_D + inner }, warnColor, 2, [6, 6]);
+
+      // 2) Grabbable Items on Table
+      for (const it of items) {
+        // Shadow
+        pushSphere({ x: it.x, y: 0.5, z: it.z }, it.size * 1.05, 'rgba(0,0,0,0.3)');
+        if (it.shape === 'cube') {
+          const s = it.size;
+          const top = [
+            { x: it.x - s, y: it.y + s, z: it.z - s },
+            { x: it.x + s, y: it.y + s, z: it.z - s },
+            { x: it.x + s, y: it.y + s, z: it.z + s },
+            { x: it.x - s, y: it.y + s, z: it.z + s },
+          ];
+          const front = [
+            { x: it.x - s, y: it.y - s, z: it.z + s },
+            { x: it.x + s, y: it.y - s, z: it.z + s },
+            { x: it.x + s, y: it.y + s, z: it.z + s },
+            { x: it.x - s, y: it.y + s, z: it.z + s },
+          ];
+          const side = [
+            { x: it.x + s, y: it.y - s, z: it.z - s },
+            { x: it.x + s, y: it.y - s, z: it.z + s },
+            { x: it.x + s, y: it.y + s, z: it.z + s },
+            { x: it.x + s, y: it.y + s, z: it.z - s },
+          ];
+          pushPoly(front, it.color, '#78350f', 1);
+          pushPoly(side, '#d97706', '#78350f', 1);
+          pushPoly(top, '#fbbf24', '#78350f', 1);
+        } else {
+          pushSphere({ x: it.x, y: it.y, z: it.z }, it.size, it.color, 'rgba(255,255,255,0.45)');
+        }
+      }
+
+      // 3) Spider Shadow on Table
+      if (!isFPV) {
+        pushSphere({ x: state.x, y: 0.6, z: state.z }, 48, 'rgba(0,0,0,0.22)');
+      }
+
+      // 4) Spider 4 Legs (12-DOF: Coxa -> Femur -> Tibia)
+      if (!isFPV) {
+        const legConfigs = [
+          { sx: -1, sz: 1,  phase: 0,          wave: false }, // Front-Left
+          { sx: 1,  sz: 1,  phase: Math.PI,    wave: true  }, // Front-Right (waves!)
+          { sx: -1, sz: -1, phase: Math.PI,    wave: false }, // Rear-Left
+          { sx: 1,  sz: -1, phase: 0,          wave: false }, // Rear-Right
+        ];
+
+        for (const lg of legConfigs) {
+          const hip = localToWorld(lg.sx * 32, -2, lg.sz * 34);
+          const isMoving = Math.abs(state.speed) > 2 || Math.abs(state.turnRate) > 0.08;
+          const swing = isMoving ? Math.sin(state.gaitPhase + lg.phase) : 0;
+          const lift = isMoving ? Math.max(0, Math.cos(state.gaitPhase + lg.phase)) * 18 : 0;
+
+          let knee, foot;
+          if (state.mode === 'wave' && lg.wave) {
+            // Cute front-right leg waving high!
+            const wv = Math.sin(state.time * 8) * 22;
+            knee = localToWorld(lg.sx * 60, 26, lg.sz * 58);
+            foot = localToWorld(lg.sx * (74 + wv * 0.5), 52 + wv * 0.4, lg.sz * 82);
+          } else {
+            const footLx = lg.sx * 78;
+            const footLz = lg.sz * 64 + swing * 22;
+            const footWorldBase = localToWorld(footLx, -state.bodyY, footLz);
+            foot = { x: footWorldBase.x, y: Math.max(2, lift), z: footWorldBase.z };
+            knee = localToWorld(lg.sx * 64, 18 + lift * 0.45, lg.sz * 52 + swing * 12);
+          }
+
+          // Coxa/Femur/Tibia links
+          pushLine(hip, knee, '#334155', 7);
+          pushLine(knee, foot, '#475569', 5.5);
+          pushSphere(hip, 6.5, '#0ea5e9', '#0f172a');   // MG90S Coxa servo
+          pushSphere(knee, 5.5, '#38bdf8', '#0f172a');  // MG90S Knee servo
+          pushSphere(foot, 4.5, '#0f172a', '#22d3ee');  // Rubber foot tip
+        }
+
+        // 5) Spider Main Body Chassis (Abdomen + Thorax)
+        const bTop = [
+          localToWorld(-34, 14, -46),
+          localToWorld(34, 14, -46),
+          localToWorld(36, 14, 44),
+          localToWorld(-36, 14, 44),
+        ];
+        const bBot = [
+          localToWorld(-30, -10, -42),
+          localToWorld(30, -10, -42),
+          localToWorld(32, -10, 44),
+          localToWorld(-32, -10, 44),
+        ];
+        pushPoly(bBot, '#0f172a', '#1e293b', 1);
+        // Side walls
+        pushPoly([bBot[0], bBot[3], bTop[3], bTop[0]], '#1e293b', '#334155', 1);
+        pushPoly([bBot[1], bBot[2], bTop[2], bTop[1]], '#1e293b', '#334155', 1);
+        pushPoly([bBot[0], bBot[1], bTop[1], bTop[0]], '#0f172a', '#334155', 1);
+        // Top shell
+        pushPoly(bTop, '#273449', '#38bdf8', 1.5);
+
+        // Rear LiPo 2S Battery Pack & Speaker Grille detail
+        const batt = [
+          localToWorld(-22, 16, -38),
+          localToWorld(22, 16, -38),
+          localToWorld(22, 16, -8),
+          localToWorld(-22, 16, -8),
+        ];
+        pushPoly(batt, '#0f172a', '#22d3ee', 1);
+
+        // 6) Head Unit: Forehead OV2640 Camera + Angled ST7789 LCD Screen
+        const lcdTL = localToWorld(-28, 22, 46);
+        const lcdTR = localToWorld(28, 22, 46);
+        const lcdBR = localToWorld(28, -2, 54);
+        const lcdBL = localToWorld(-28, -2, 54);
+
+        // Head housing top
+        pushPoly([
+          localToWorld(-30, 24, 34),
+          localToWorld(30, 24, 34),
+          lcdTR,
+          lcdTL,
+        ], '#1e293b', '#475569', 1);
+
+        // LCD Bezel + Live Glowing Eyes projected in 3D!
+        const pal = getEmotionPalette(state.emotion);
+        pushPoly([lcdTL, lcdTR, lcdBR, lcdBL], '#050811', pal.main, 2);
+
+        // Project 4 jumping-spider eyes right onto the 3D LCD plane
+        const blink = state.emotion === 'sleep' ? 0.92 : state.blinkProgress;
+        const eyeH = Math.max(0.15, 1 - blink);
+        const eyeDefs3D = [
+          { u: -0.22, v: 0.50, r: 5.2 },
+          { u: 0.22,  v: 0.50, r: 5.2 },
+          { u: -0.44, v: 0.38, r: 2.7 },
+          { u: 0.44,  v: 0.38, r: 2.7 },
+        ];
+        for (const ed of eyeDefs3D) {
+          const ex = ed.u * 48;
+          const ey = 22 - ed.v * 24;
+          const ez = 46 + ed.v * 8 + 0.6;
+          const ep = localToWorld(ex, ey, ez);
+          const pp = cam.project(ep);
+          if (pp) {
+            drawList.push({
+              z: pp.z - 1,
+              fn: () => {
+                const rad = Math.max(1.5, ed.r * pp.scale);
+                ctx.save();
+                ctx.shadowColor = pal.main;
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = pal.main;
+                ctx.beginPath();
+                ctx.ellipse(pp.x, pp.y, rad, rad * eyeH, 0, 0, Math.PI * 2);
+                ctx.fill();
+                if (eyeH > 0.3 && state.emotion !== 'happy') {
+                  ctx.fillStyle = '#050811';
+                  ctx.beginPath();
+                  ctx.arc(pp.x + state.lookX * rad * 0.25, pp.y + state.lookY * rad * 0.25, rad * 0.4, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+                ctx.restore();
+              }
+            });
+          }
+        }
+
+        // OV2640 Camera module on forehead
+        const camLens = localToWorld(0, 26, 46);
+        pushSphere(camLens, 5.5, '#0f172a', '#94a3b8');
+        pushSphere(localToWorld(0, 26, 48), 2.5, '#38bdf8');
+      }
+
+      // 7) BIOMIMETIC SPIDER CHELICERAE (Horizontal Synced Pincers) + SPUR GEARS + PEDIPALPS
+      // Rendered in BOTH 3D view AND FPV view (so FPV sees the pincer tips!)
+      const openAngle = 0.08 + state.jawOpen * 0.72; // radians per side
+      const gearL = getCheliceraePoint(-11, -3, 6);
+      const gearR = getCheliceraePoint(11, -3, 6);
+
+      if (!isFPV) {
+        // Meshing 1:1 Spur Gears under chin
+        pushSphere(gearL, 8.5, '#334155', '#fbbf24');
+        pushSphere(gearR, 8.5, '#334155', '#fbbf24');
+      }
+
+      for (const side of [-1, 1]) {
+        const baseX = side * 12;
+        const a = openAngle;
+        // Curved spider chelicera: Base -> Mid-outward -> Curved inward fang tip
+        const p0 = getCheliceraePoint(baseX, -4, 6);
+        const p1 = getCheliceraePoint(baseX + side * (Math.sin(a) * 24 + 8), -7, 6 + Math.cos(a) * 22);
+        const p2 = getCheliceraePoint(baseX + side * (Math.sin(a) * 34 - 4), -10, 6 + Math.cos(a) * 36);
+        const fangTip = getCheliceraePoint(baseX + side * (Math.sin(a) * 26 - 10), -11, 6 + Math.cos(a) * 41);
+
+        pushLine(p0, p1, '#1e293b', 7.5);
+        pushLine(p1, p2, '#0f172a', 6.5);
+        pushLine(p2, fangTip, '#e2e8f0', 4.5); // Metallic fang tip
+        // Inner EVA grip pad highlight
+        const padA = getCheliceraePoint(baseX + side * (Math.sin(a) * 22 + 4), -7, 6 + Math.cos(a) * 22);
+        const padB = getCheliceraePoint(baseX + side * (Math.sin(a) * 30 - 6), -10, 6 + Math.cos(a) * 35);
+        pushLine(padA, padB, '#f59e0b', 2.2);
+
+        // Pedipalps (xúc tu phụ hai bên miệng)
+        const palpSpread = 0.25 + state.palpAngle * 0.55;
+        const pp0 = getCheliceraePoint(side * 24, -1, 2);
+        const pp1 = getCheliceraePoint(side * (34 + Math.sin(palpSpread) * 14), -4, 14 + Math.cos(palpSpread) * 12);
+        const pp2 = getCheliceraePoint(side * (28 + Math.sin(palpSpread) * 12), -9, 24 + Math.cos(palpSpread) * 18);
+        pushLine(pp0, pp1, '#475569', 3.5);
+        pushLine(pp1, pp2, '#38bdf8', 2.8);
+      }
+
+      // 8) VL53L0X Laser ToF Beams (optional)
+      if (state.showLaser && !isFPV) {
+        const frontOrigin = getCheliceraePoint(0, -4, 8);
+        const frontEnd = getCheliceraePoint(0, -4, 8 + Math.min(130, state.tofFrontCm * 10));
+        pushLine(frontOrigin, frontEnd, state.tofFrontCm <= 5.5 ? 'rgba(52,211,153,0.85)' : 'rgba(34,211,238,0.55)', 1.8, [4, 4]);
+
+        const botOrigin = localToWorld(0, -10, 40);
+        const botEnd = { x: botOrigin.x, y: 0, z: botOrigin.z };
+        pushLine(botOrigin, botEnd, state.tofBottomDanger ? 'rgba(239,68,68,0.95)' : 'rgba(250,204,21,0.45)', 1.8, [3, 3]);
+      }
+
+      // Sort back-to-front and render!
+      drawList.sort((a, b) => b.z - a.z);
+      for (const cmd of drawList) cmd.fn();
+
+      // FPV HUD Overlay
+      if (isFPV) {
+        ctx.save();
+        ctx.strokeStyle = state.tofFrontCm <= 5.5 ? '#34d399' : 'rgba(56,189,248,0.7)';
+        ctx.lineWidth = 1.5;
+        // Center reticle
+        const cx = w / 2, cy = h / 2 + 8;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.moveTo(cx - 26, cy); ctx.lineTo(cx - 10, cy);
+        ctx.moveTo(cx + 10, cy); ctx.lineTo(cx + 26, cy);
+        ctx.moveTo(cx, cy - 26); ctx.lineTo(cx, cy - 10);
+        ctx.moveTo(cx, cy + 10); ctx.lineTo(cx, cy + 26);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        ctx.fillRect(8, 8, 128, 36);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '11px monospace';
+        ctx.fillText(`ESP32-S3 OV2640`, 14, 22);
+        ctx.fillStyle = state.tofFrontCm <= 5.5 ? '#34d399' : '#38bdf8';
+        ctx.fillText(
+          state.tofFrontCm <= 5.5 ? `LOCK: ${state.tofFrontCm.toFixed(1)}cm [ĐỚP!]` : `ToF: ${state.tofFrontCm.toFixed(1)}cm`,
+          14, 37
+        );
+        ctx.restore();
+      }
+    }
+
+    function renderAll() {
+      // Resize 3D stage to sharp DPR
+      const dpr = window.devicePixelRatio || 1;
+      const rect = stageCanvas.getBoundingClientRect();
+      if (stageCanvas.width !== Math.floor(rect.width * dpr) || stageCanvas.height !== Math.floor(rect.height * dpr)) {
+        stageCanvas.width = Math.floor(rect.width * dpr);
+        stageCanvas.height = Math.floor(rect.height * dpr);
+      }
+      stageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Update camera target smoothly for presets
+      if (state.camPreset === 'head') {
+        const headWorld = localToWorld(0, 8, 48);
+        state.camTargetX += (headWorld.x - state.camTargetX) * 0.12;
+        state.camTargetY += (headWorld.y - state.camTargetY) * 0.12;
+        state.camTargetZ += (headWorld.z - state.camTargetZ) * 0.12;
+      } else {
+        state.camTargetX += (state.x * 0.35 - state.camTargetX) * 0.08;
+        state.camTargetY += (28 - state.camTargetY) * 0.08;
+        state.camTargetZ += (state.z * 0.35 - state.camTargetZ) * 0.08;
+      }
+
+      const eye = {
+        x: state.camTargetX + Math.sin(state.camYaw) * Math.cos(state.camPitch) * state.camDist,
+        y: state.camTargetY + Math.sin(state.camPitch) * state.camDist,
+        z: state.camTargetZ + Math.cos(state.camYaw) * Math.cos(state.camPitch) * state.camDist,
+      };
+      const mainCam = makeCamera(eye, { x: state.camTargetX, y: state.camTargetY, z: state.camTargetZ }, 46, rect.width, rect.height);
+      drawScene(stageCtx, mainCam, false);
+
+      // Render enlarged LCD emotion display
+      drawSpiderLCD(lcdCtx, lcdCanvas.width, lcdCanvas.height);
+
+      // Render FPV Camera from forehead looking slightly downward at chelicerae tips
+      const fpvEye = localToWorld(0, 27, 46);
+      const fpvTarget = localToWorld(0, 2, 130);
+      const fpvCam = makeCamera(fpvEye, fpvTarget, 78, fpvCanvas.width, fpvCanvas.height);
+      drawScene(fpvCtx, fpvCam, true);
+    }
+
+    // =========================================================================
+    // 7. USER INTERACTION (Orbit, Table Click-to-Place, Keyboard, Buttons)
+    // =========================================================================
+    let dragging = false, dragMoved = false, lastMX = 0, lastMY = 0;
+    stageCanvas.addEventListener('pointerdown', e => {
+      dragging = true; dragMoved = false;
+      lastMX = e.clientX; lastMY = e.clientY;
+      stageCanvas.setPointerCapture(e.pointerId);
+    });
+    stageCanvas.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastMX, dy = e.clientY - lastMY;
+      if (Math.hypot(dx, dy) > 3) dragMoved = true;
+      state.camYaw -= dx * 0.008;
+      state.camPitch = Math.max(0.12, Math.min(1.48, state.camPitch + dy * 0.008));
+      lastMX = e.clientX; lastMY = e.clientY;
+    });
+    stageCanvas.addEventListener('pointerup', e => {
+      if (dragging && !dragMoved) {
+        // Click on table -> spawn a target object roughly in front / clicked region
+        spawnItemAtClick(e);
+      }
+      dragging = false;
+    });
+    stageCanvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      state.camDist = Math.max(130, Math.min(620, state.camDist + e.deltaY * 0.4));
+    }, { passive: false });
+
+    function spawnItemAtClick(e) {
+      const rect = stageCanvas.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      // Place object in front of spider biased by click
+      const x = Math.max(-TABLE_W + 30, Math.min(TABLE_W - 30, state.x + nx * 240));
+      const z = Math.max(-TABLE_D + 30, Math.min(TABLE_D - 30, state.z - ny * 220));
+      const colors = ['#f59e0b', '#ef4444', '#10b981', '#a855f7', '#ec4899'];
+      const color = colors[items.length % colors.length];
+      if (items.length >= 6) items.shift();
+      items.push({ id: Date.now(), x, z, y: 10, size: 10, color, label: 'Vật mẫu mới', shape: items.length % 2 ? 'cube' : 'sphere' });
+      playTone(640, 0.06, 'sine', 0.05);
+      showToast('Đã đặt thêm vật mẫu lên bàn!');
+    }
+
+    // Camera preset buttons
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('btn-active'));
+        btn.classList.add('btn-active');
+        const p = btn.dataset.cam;
+        state.camPreset = p;
+        if (p === 'iso') { state.camYaw = -0.62; state.camPitch = 0.46; state.camDist = 380; }
+        else if (p === 'head') { state.camYaw = state.yaw + 0.35; state.camPitch = 0.22; state.camDist = 175; }
+        else if (p === 'top') { state.camYaw = 0; state.camPitch = 1.42; state.camDist = 420; }
+      });
+    });
+
+    // Emotion buttons
+    function syncEmotionButtons() {
+      document.querySelectorAll('.emo-btn').forEach(b => {
+        b.classList.toggle('btn-active', b.dataset.emo === state.emotion);
+      });
+    }
+    document.querySelectorAll('.emo-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.emotion = btn.dataset.emo;
+        syncEmotionButtons();
+        playTone(540, 0.05, 'sine', 0.05);
+      });
+    });
+
+    // NFC mode buttons
+    document.querySelectorAll('.nfc-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nfc-btn').forEach(b => b.classList.remove('btn-active'));
+        btn.classList.add('btn-active');
+        state.mode = btn.dataset.nfc;
+        state.huntStage = 'seek';
+        sfxNFC();
+        if (state.mode === 'manual') { state.emotion = 'idle'; showToast('Thẻ NFC: Chế độ Lái Joystick'); }
+        if (state.mode === 'hunt')   { state.emotion = 'hunt'; showToast('Thẻ NFC: Tự động Săn & Gắp vật!'); }
+        if (state.mode === 'music')  { state.emotion = 'music'; showToast('Thẻ NFC: Phát nhạc I2S & Nhảy 120 BPM!'); }
+        if (state.mode === 'wave')   { state.emotion = 'love'; showToast('Thẻ NFC: Chào chủ nhân & Vẫy chân!'); }
+        syncEmotionButtons();
+      });
+    });
+
+    // Move D-Pad buttons
+    document.querySelectorAll('.move-btn').forEach(btn => {
+      const dir = btn.dataset.move;
+      const on = () => { state.mode = 'manual'; moveBtnState[dir] = true; };
+      const off = () => { moveBtnState[dir] = false; };
+      btn.addEventListener('pointerdown', on);
+      btn.addEventListener('pointerup', off);
+      btn.addEventListener('pointerleave', off);
+    });
+
+    // Action buttons
+    document.getElementById('btn-crouch').addEventListener('click', (e) => {
+      state.crouching = !state.crouching;
+      e.currentTarget.classList.toggle('btn-active', state.crouching);
+      state.targetJawPitch = state.crouching ? 34 : 12;
+      document.getElementById('sl-pitch').value = state.targetJawPitch;
+    });
+    document.getElementById('btn-bite').addEventListener('click', tryGrabItem);
+    document.getElementById('btn-release').addEventListener('click', releaseItem);
+    document.getElementById('btn-edge-test').addEventListener('click', () => {
+      state.mode = 'manual';
+      state.x = TABLE_W - 60;
+      state.z = 0;
+      state.yaw = Math.PI / 2;
+      state.speed = 70;
+      showToast('Đang cho nhện tiến sát mép bàn...');
+    });
+
+    document.getElementById('btn-spawn').addEventListener('click', () => {
+      const angle = state.yaw + (Math.random() - 0.5) * 0.7;
+      const dist = 115 + Math.random() * 45;
+      const x = Math.max(-TABLE_W + 30, Math.min(TABLE_W - 30, state.x + Math.sin(angle) * dist));
+      const z = Math.max(-TABLE_D + 30, Math.min(TABLE_D - 30, state.z + Math.cos(angle) * dist));
+      items.push({ id: Date.now(), x, z, y: 10, size: 10, color: '#38bdf8', label: 'Vật mẫu', shape: 'cube' });
+      playTone(720, 0.06, 'sine', 0.05);
+      showToast('Đã thả vật mới trước mặt nhện!');
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      state.x = -35; state.z = -15; state.yaw = 0.25;
+      state.heldItem = null; state.edgeBrakeTimer = 0;
+      state.targetJawOpen = 0.7; state.targetJawPitch = 12;
+      showToast('Đã đặt lại vị trí SpiderBot');
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = soundEnabled ? '🔊 Âm thanh: BẬT' : '🔇 Âm thanh: TẮT';
+    });
+
+    document.getElementById('chk-laser').addEventListener('change', (e) => {
+      state.showLaser = e.target.checked;
+    });
+
+    // Direct PCA9685 sliders
+    document.getElementById('sl-jaw').addEventListener('input', (e) => {
+      state.targetJawOpen = Number(e.target.value) / 100;
+      if (state.targetJawOpen > 0.45 && state.heldItem) releaseItem();
+    });
+    document.getElementById('sl-pitch').addEventListener('input', (e) => {
+      state.targetJawPitch = Number(e.target.value);
+    });
+    document.getElementById('sl-palp').addEventListener('input', (e) => {
+      state.manualPalp = true;
+      state.palpAngle = Number(e.target.value) / 100;
+      document.getElementById('val-ch14').textContent = `${e.target.value}%`;
+    });
+
+    // Keyboard controls
+    window.addEventListener('keydown', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') { keys.w = true; state.mode = 'manual'; }
+      if (k === 's' || e.key === 'ArrowDown') { keys.s = true; state.mode = 'manual'; }
+      if (k === 'a' || e.key === 'ArrowLeft') { keys.a = true; state.mode = 'manual'; }
+      if (k === 'd' || e.key === 'ArrowRight') { keys.d = true; state.mode = 'manual'; }
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (state.heldItem) releaseItem(); else tryGrabItem();
+      }
+    });
+    window.addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      if (k === 'w' || e.key === 'ArrowUp') keys.w = false;
+      if (k === 's' || e.key === 'ArrowDown') keys.s = false;
+      if (k === 'a' || e.key === 'ArrowLeft') keys.a = false;
+      if (k === 'd' || e.key === 'ArrowRight') keys.d = false;
+    });
+
+    window.addEventListener('themechange', renderAll);
+
+    // =========================================================================
+    // 8. MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastTs = performance.now();
+    function loop(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      updateSimulation(dt);
+      renderAll();
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

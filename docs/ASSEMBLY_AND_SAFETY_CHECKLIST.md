@@ -9,7 +9,11 @@
 
 ## BƯỚC 1 — KIỂM TRA NGUỒN TÁCH ĐÔI BẰNG ĐỒNG HỒ VOM (TRƯỚC KHI CẮM MCU)
 
-Xem chi tiết sơ đồ đấu nối tại [PINOUT_AND_WIRING.md](../hardware/schematics/PINOUT_AND_WIRING.md) và [spiderbot_v2_schematic.svg](../hardware/schematics/spiderbot_v2_schematic.svg).
+Xem chi tiết sơ đồ đấu nối tại [PINOUT_AND_WIRING.md](../hardware/schematics/PINOUT_AND_WIRING.md), [spiderbot_v2_schematic.svg](../hardware/schematics/spiderbot_v2_schematic.svg), bố cục hàn bo [perfboard_7x9_layout.svg](../hardware/schematics/perfboard_7x9_layout.svg) và mặt cắt gắn khung 3D [physical_mounting_map.svg](../hardware/schematics/physical_mounting_map.svg).
+
+![Bố cục hàn bo đục lỗ 7x9cm](../hardware/schematics/perfboard_7x9_layout.svg)
+
+![Mặt cắt gắn linh kiện vào khung 3D](../hardware/schematics/physical_mounting_map.svg)
 
 1. Hàn công tắc gạt `10A` + giắc `XT60` vào đầu vào song song của **`UBEC 5V/6V 5A`** và **`MINI560 5V 3A`**.
 2. Hàn `2× tụ hóa 1000µF 16V` (đúng cực `+ / -`) ngay sát đầu ra `UBEC 5A` dẫn vào cọc `V+ / GND` của `PCA9685`.
