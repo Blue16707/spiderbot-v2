@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+  <rect width="1240" height="820" fill="#0b1120"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="1200" height="54" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="40" fill="#f8fafc" font-size="18" font-weight="bold">BỐ CỤC HÀN BO ĐỤC LỖ 7×9 cm (TOP VIEW — NHÌN TỪ TRÊN XUỐNG)</text>
+  <text x="40" y="59" fill="#94a3b8" font-size="12">Tất cả linh kiện cắm qua Header cái (Female Header) để dễ tháo sửa • Hàn đường nguồn 18AWG ở mặt dưới bo</text>
+
+  <!-- Direction Labels around Perfboard -->
+  <text x="420" y="95" fill="#38bdf8" font-size="13" font-weight="bold" text-anchor="middle">▲ PHÍA ĐẦU NHỆN (Cáp Camera OV2640, 8 dây LCD 1.69", ToF Miệng, Servo CH12–14) ▲</text>
+  <text x="420" y="768" fill="#f87171" font-size="13" font-weight="bold" text-anchor="middle">▼ PHÍA ĐUÔI NHỆN (Giắc XT60 từ Pin LiPo 2S tầng dưới + Công tắc 10A) ▼</text>
+  <text x="36" y="425" fill="#94a3b8" font-size="12" font-weight="bold" transform="rotate(-90 36 425)" text-anchor="middle">◄ SƯỜN TRÁI (Dây 6 Servo chân Trái CH0–2, CH6–8)</text>
+  <text x="804" y="425" fill="#94a3b8" font-size="12" font-weight="bold" transform="rotate(90 804 425)" text-anchor="middle">SƯỜN PHẢI (Dây 6 Servo chân Phải CH3–5, CH9–11) ►</text>
+
+  <!-- Perfboard 70x90mm Frame (scaled 9.5x => 665x630px area) -->
+  <rect x="70" y="108" width="700" height="638" rx="12" fill="#14532d" stroke="#22c55e" stroke-width="2.5"/>
+  <!-- Perfboard Copper Hole Grid Pattern -->
+  <g fill="#166534">
+    <circle cx="90" cy="128" r="5" fill="#0b1120" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="750" cy="128" r="5" fill="#0b1120" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="90" cy="726" r="5" fill="#0b1120" stroke="#fbbf24" stroke-width="2"/>
+    <circle cx="750" cy="726" r="5" fill="#0b1120" stroke="#fbbf24" stroke-width="2"/>
+  </g>
+  <text x="108" y="132" fill="#86efac" font-size="11">BO ĐỤC LỖ 70 × 90 mm (4 lỗ góc bắt cố định lên thân)</text>
+
+  <!-- ==================== FRONT ZONE: ESP32-S3 CAM + MAX98357A ==================== -->
+  <!-- ESP32-S3 CAM N16R8 -->
+  <rect x="115" y="155" width="320" height="175" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="275" y="182" fill="#38bdf8" font-size="15" font-weight="bold" text-anchor="middle">ESP32-S3 CAM N16R8</text>
+  <text x="275" y="200" fill="#cbd5e1" font-size="11" text-anchor="middle">(Cắm trên 2 hàng Header cái 2.54mm)</text>
+  <rect x="135" y="212" width="130" height="102" rx="4" fill="#1e293b" stroke="#475569"/>
+  <text x="143" y="230" fill="#7dd3fc" font-size="10">SPI LCD 1.69":</text>
+  <text x="143" y="245" fill="#e2e8f0" font-size="10">21(SCK) 47(MOSI)</text>
+  <text x="143" y="260" fill="#e2e8f0" font-size="10">48(RST) 45(DC)</text>
+  <text x="143" y="275" fill="#e2e8f0" font-size="10">14(CS)   2(BLK)</text>
+  <text x="143" y="295" fill="#4ade80" font-size="10">3.3V Out → LCD</text>
+  <rect x="280" y="212" width="138" height="102" rx="4" fill="#1e293b" stroke="#475569"/>
+  <text x="288" y="230" fill="#d8b4fe" font-size="10">I2S Audio:</text>
+  <text x="288" y="245" fill="#e2e8f0" font-size="10">41(BCLK) 42(LRC)</text>
+  <text x="288" y="260" fill="#e2e8f0" font-size="10">1(DIN)</text>
+  <text x="288" y="280" fill="#fbbf24" font-size="10">UART1 → C3:</text>
+  <text x="288" y="295" fill="#e2e8f0" font-size="10">38(TX) / 39(RX)</text>
+
+  <!-- Ribbon Cable going out front to OV2640 & LCD -->
+  <path d="M 210 155 L 210 108" stroke="#38bdf8" stroke-width="5" stroke-dasharray="6,3"/>
+  <path d="M 320 155 L 320 108" stroke="#f59e0b" stroke-width="5"/>
+  <text x="210" y="148" fill="#7dd3fc" font-size="9" text-anchor="middle">8 dây LCD</text>
+  <text x="320" y="148" fill="#fcd34d" font-size="9" text-anchor="middle">Cáp OV2640</text>
+
+  <!-- MAX98357A I2S Amp -->
+  <rect x="495" y="165" width="215" height="115" rx="8" fill="#0f172a" stroke="#c084fc" stroke-width="2"/>
+  <text x="602" y="190" fill="#d8b4fe" font-size="13" font-weight="bold" text-anchor="middle">MAX98357A I2S</text>
+  <text x="602" y="208" fill="#cbd5e1" font-size="10" text-anchor="middle">VIN = 5V (từ MINI560)</text>
+  <text x="602" y="226" fill="#94a3b8" font-size="10" text-anchor="middle">BCLK/LRC/DIN ← S3</text>
+  <text x="602" y="250" fill="#f472b6" font-size="11" font-weight="bold" text-anchor="middle">Out (+ / -) → Loa hộp 4Ω 3W</text>
+  <line x1="435" y1="225" x2="495" y2="225" stroke="#c084fc" stroke-width="2.5"/>
+
+  <!-- ==================== MIDDLE ZONE: PCA9685 + ESP32-C3 ==================== -->
+  <!-- PCA9685 16-Channel Servo Driver -->
+  <rect x="115" y="365" width="380" height="165" rx="8" fill="#0f172a" stroke="#f97316" stroke-width="2.5"/>
+  <text x="305" y="390" fill="#fdba74" font-size="15" font-weight="bold" text-anchor="middle">PCA9685 — 16 KÊNH PWM (I2C 0x40)</text>
+  <text x="305" y="408" fill="#cbd5e1" font-size="10" text-anchor="middle">Quay hàng chân 3-pin servo ra rìa bo để dễ cắm 15 dây servo</text>
+
+  <!-- Servo Channel Pin Blocks -->
+  <rect x="130" y="420" width="165" height="45" rx="4" fill="#1e293b" stroke="#fb923c"/>
+  <text x="212" y="438" fill="#fde68a" font-size="10" font-weight="bold" text-anchor="middle">CH0–CH5 (2 Chân Trước)</text>
+  <text x="212" y="454" fill="#cbd5e1" font-size="9" text-anchor="middle">CH1, CH4 = MG92B Đùi</text>
+
+  <rect x="310" y="420" width="170" height="45" rx="4" fill="#1e293b" stroke="#fb923c"/>
+  <text x="395" y="438" fill="#fde68a" font-size="10" font-weight="bold" text-anchor="middle">CH6–CH11 (2 Chân Sau)</text>
+  <text x="395" y="454" fill="#cbd5e1" font-size="9" text-anchor="middle">CH7, CH10 = MG92B Đùi</text>
+
+  <rect x="130" y="473" width="235" height="44" rx="4" fill="#450a0a" stroke="#ef4444"/>
+  <text x="247" y="491" fill="#fca5a5" font-size="10" font-weight="bold" text-anchor="middle">CH12–CH14 (Cụm Miệng &amp; Xúc tu)</text>
+  <text x="247" y="507" fill="#fecaca" font-size="9" text-anchor="middle">CH12,13 = MG92B | CH14 = MG90S</text>
+
+  <rect x="375" y="473" width="105" height="44" rx="4" fill="#431407" stroke="#f97316"/>
+  <text x="427" y="491" fill="#fdba74" font-size="10" font-weight="bold" text-anchor="middle">CỌC V+ / GND</text>
+  <text x="427" y="507" fill="#fed7aa" font-size="9" text-anchor="middle">← UBEC 6.0V!</text>
+
+  <!-- ESP32-C3 SuperMini -->
+  <rect x="530" y="345" width="190" height="185" rx="8" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/>
+  <text x="625" y="370" fill="#fde047" font-size="14" font-weight="bold" text-anchor="middle">ESP32-C3 SuperMini</text>
+  <text x="625" y="388" fill="#cbd5e1" font-size="10" text-anchor="middle">(Tiểu não 18×22mm)</text>
+  <text x="544" y="414" fill="#fbbf24" font-size="10">GPIO 20/21 ← UART S3</text>
+  <text x="544" y="434" fill="#38bdf8" font-size="10">GPIO 8/9   → I2C PCA</text>
+  <text x="544" y="454" fill="#34d399" font-size="10">GPIO 2     → XSHUT Miệng</text>
+  <text x="544" y="474" fill="#34d399" font-size="10">GPIO 3     → XSHUT Bụng</text>
+  <text x="544" y="498" fill="#4ade80" font-size="10">5V/GND     ← MINI560</text>
+  <text x="544" y="516" fill="#c084fc" font-size="10">ESP-NOW    ← Đế NFC</text>
+
+  <!-- UART line S3 -> C3 -->
+  <path d="M 380 330 L 380 350 L 530 350" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+  <!-- I2C line C3 -> PCA9685 -->
+  <line x1="530" y1="430" x2="495" y2="430" stroke="#38bdf8" stroke-width="2.5"/>
+
+  <!-- ==================== REAR POWER ZONE: UBEC 6V + CAPS + MINI560 + XT60 ==================== -->
+  <!-- 2x 1000uF Capacitors right next to PCA9685 V+ -->
+  <circle cx="345" cy="566" r="22" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+  <text x="345" y="563" fill="#fdba74" font-size="9" font-weight="bold" text-anchor="middle">1000µF</text>
+  <text x="345" y="576" fill="#cbd5e1" font-size="9" text-anchor="middle">+  -</text>
+
+  <circle cx="400" cy="566" r="22" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+  <text x="400" y="563" fill="#fdba74" font-size="9" font-weight="bold" text-anchor="middle">1000µF</text>
+  <text x="400" y="576" fill="#cbd5e1" font-size="9" text-anchor="middle">+  -</text>
+  <line x1="422" y1="566" x2="427" y2="517" stroke="#f97316" stroke-width="3"/>
+
+  <!-- UBEC 6.0V 5A -->
+  <rect x="115" y="598" width="215" height="118" rx="8" fill="#0f172a" stroke="#f97316" stroke-width="2.5"/>
+  <text x="222" y="622" fill="#fdba74" font-size="13" font-weight="bold" text-anchor="middle">UBEC 5A (Jumper 6.0V)</text>
+  <text x="222" y="642" fill="#cbd5e1" font-size="10" text-anchor="middle">IN ← 7.4V (sau Công tắc 10A)</text>
+  <text x="222" y="662" fill="#fb923c" font-size="10" font-weight="bold" text-anchor="middle">OUT 6.0V → Tụ → PCA9685 V+</text>
+  <text x="222" y="684" fill="#94a3b8" font-size="10" text-anchor="middle">Dây 18AWG chịu dòng đỉnh 7.5A</text>
+  <path d="M 222 598 L 222 566 L 323 566" fill="none" stroke="#f97316" stroke-width="3"/>
+
+  <!-- MINI560 5.0V 3A -->
+  <rect x="520" y="598" width="200" height="118" rx="8" fill="#0f172a" stroke="#22c55e" stroke-width="2.5"/>
+  <text x="620" y="622" fill="#86efac" font-size="13" font-weight="bold" text-anchor="middle">MINI560 5.0V — 3A</text>
+  <text x="620" y="642" fill="#cbd5e1" font-size="10" text-anchor="middle">IN ← 7.4V (sau Công tắc 10A)</text>
+  <text x="620" y="662" fill="#4ade80" font-size="10" font-weight="bold" text-anchor="middle">OUT 5.0V → S3, C3, Loa</text>
+  <text x="620" y="684" fill="#94a3b8" font-size="10" text-anchor="middle">Tách sạch khỏi nhiễu Servo</text>
+
+  <!-- Star Ground & XT60 / Switch Block -->
+  <rect x="355" y="618" width="142" height="98" rx="8" fill="#1e293b" stroke="#ef4444" stroke-width="2"/>
+  <text x="426" y="640" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="middle">XT60 + SW 10A</text>
+  <text x="426" y="658" fill="#cbd5e1" font-size="10" text-anchor="middle">Pin LiPo 2S 7.4V</text>
+  <rect x="368" y="672" width="116" height="32" rx="4" fill="#0f172a" stroke="#94a3b8"/>
+  <text x="426" y="692" fill="#f8fafc" font-size="10" font-weight="bold" text-anchor="middle">★ STAR GND ★</text>
+
+  <line x1="355" y1="650" x2="330" y2="650" stroke="#ef4444" stroke-width="3"/>
+  <line x1="497" y1="650" x2="520" y2="650" stroke="#ef4444" stroke-width="3"/>
+
+  <!-- ==================== RIGHT LEGEND & SOLDERING RULES ==================== -->
+  <rect x="835" y="108" width="385" height="638" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+  <text x="855" y="138" fill="#f8fafc" font-size="14" font-weight="bold">QUY TẮC HÀN &amp; MÃ MÀU DÂY</text>
+
+  <g font-size="12">
+    <rect x="855" y="156" width="24" height="12" rx="2" fill="#ef4444"/>
+    <text x="890" y="167" fill="#fca5a5">Đỏ (18AWG): Nguồn Pin 7.4V → 2 Buck</text>
+
+    <rect x="855" y="182" width="24" height="12" rx="2" fill="#f97316"/>
+    <text x="890" y="193" fill="#fdba74">Cam (18AWG): UBEC 6.0V → Tụ → PCA V+</text>
+
+    <rect x="855" y="208" width="24" height="12" rx="2" fill="#22c55e"/>
+    <text x="890" y="219" fill="#86efac">Xanh lá: MINI560 5.0V → S3, C3, MAX98357A</text>
+
+    <rect x="855" y="234" width="24" height="12" rx="2" fill="#38bdf8"/>
+    <text x="890" y="245" fill="#7dd3fc">Xanh dương: SPI LCD 1.69" &amp; Bus I2C</text>
+
+    <rect x="855" y="260" width="24" height="12" rx="2" fill="#facc15"/>
+    <text x="890" y="271" fill="#fde047">Vàng: UART1 (S3 GPIO38/39 ↔ C3 20/21)</text>
+
+    <rect x="855" y="286" width="24" height="12" rx="2" fill="#c084fc"/>
+    <text x="890" y="297" fill="#d8b4fe">Tím: I2S Audio (S3 → MAX98357A → Loa)</text>
+
+    <rect x="855" y="312" width="24" height="12" rx="2" fill="#94a3b8"/>
+    <text x="890" y="323" fill="#e2e8f0">Đen: Star GND (nối chung tại 1 điểm)</text>
+  </g>
+
+  <line x1="855" y1="348" x2="1200" y2="348" stroke="#334155" stroke-width="1"/>
+  <text x="855" y="374" fill="#38bdf8" font-size="13" font-weight="bold">5 MẸO HÀN BO ĐỤC LỖ SẠCH &amp; CHỐNG CHÁY:</text>
+
+  <text x="855" y="402" fill="#e2e8f0" font-size="11.5" font-weight="bold">1. Cắm Header cái — KHÔNG hàn chết chip:</text>
+  <text x="855" y="420" fill="#94a3b8" font-size="11">Hàn hàng rào lỗ cái 2.54mm lên bo, sau đó cắm</text>
+  <text x="855" y="436" fill="#94a3b8" font-size="11">ESP32-S3, C3, PCA9685 lên trên. Hỏng hoặc cần</text>
+  <text x="855" y="452" fill="#94a3b8" font-size="11">nạp code rút ra cực nhanh.</text>
+
+  <text x="855" y="482" fill="#e2e8f0" font-size="11.5" font-weight="bold">2. Tách mặt dưới cho dây dòng lớn:</text>
+  <text x="855" y="500" fill="#94a3b8" font-size="11">Dây 18AWG (Pin 7.4V &amp; UBEC 6.0V) hàn thẳng</text>
+  <text x="855" y="516" fill="#94a3b8" font-size="11">bằng dây đồng dày ở mặt dưới, KHÔNG đi qua</text>
+  <text x="855" y="532" fill="#94a3b8" font-size="11">dây Dupont mảnh dễ sụt áp.</text>
+
+  <text x="855" y="562" fill="#e2e8f0" font-size="11.5" font-weight="bold">3. Chú ý cực tụ 1000µF 16V:</text>
+  <text x="855" y="580" fill="#94a3b8" font-size="11">Vạch trắng bên thân tụ là chân Âm (- GND).</text>
+  <text x="855" y="596" fill="#94a3b8" font-size="11">Hàn ngược cực sẽ nổ tụ khi bật nguồn!</text>
+
+  <text x="855" y="626" fill="#e2e8f0" font-size="11.5" font-weight="bold">4. Nhớ gạt Jumper UBEC sang 6.0V:</text>
+  <text x="855" y="644" fill="#94a3b8" font-size="11">Kiểm tra VOM ra đúng 6.0V (UBEC) &amp; 5.0V</text>
+  <text x="855" y="660" fill="#94a3b8" font-size="11">(MINI560) TRƯỚC KHI cắm ESP32 lên header.</text>
+
+  <text x="855" y="690" fill="#e2e8f0" font-size="11.5" font-weight="bold">5. Làm giắc cắm rời cho Cụm Đầu:</text>
+  <text x="855" y="708" fill="#94a3b8" font-size="11">Dùng đầu cắm Dupont/XH cho 8 dây LCD &amp; ToF</text>
+  <text x="855" y="724" fill="#94a3b8" font-size="11">để tháo rời cụm đầu khi cần sửa cơ khí.</text>
+</svg>

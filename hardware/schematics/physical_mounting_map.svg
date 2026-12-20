@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 760" width="1240" height="760" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace">
+  <rect width="1240" height="760" fill="#0b1120"/>
+
+  <!-- Header -->
+  <rect x="20" y="16" width="1200" height="54" rx="8" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="40" fill="#f8fafc" font-size="18" font-weight="bold">MẶT CẮT BỐ TRÍ LINH KIỆN &amp; LUỒN DÂY TRONG KHUNG 3D SPIDERBOT V2.3</text>
+  <text x="40" y="59" fill="#94a3b8" font-size="12">Nhìn ngang (Side Cutaway) khoang thân 2 tầng + Cụm đầu Visor LCD 1.69" + Mặt cắt bên trong Trạm Đế NFC Bát giác</text>
+
+  <!-- ==================== LEFT: SPIDERBOT V2.3 SIDE CUTAWAY ==================== -->
+  <rect x="20" y="88" width="820" height="650" rx="10" fill="#111827" stroke="#334155" stroke-width="1.5"/>
+  <text x="40" y="114" fill="#38bdf8" font-size="14" font-weight="bold">1. MẶT CẮT NGANG THÂN &amp; ĐẦU SPIDERBOT V2.3 (HƯỚNG MẶT SANG TRÁI ◄)</text>
+
+  <!-- Table surface line -->
+  <line x1="50" y1="680" x2="810" y2="680" stroke="#475569" stroke-width="3" stroke-dasharray="10,6"/>
+  <text x="720" y="702" fill="#94a3b8" font-size="11">MẶT BÀN (Y = 0)</text>
+
+  <!-- TOP CARAPACE SHELL (02_chassis_top.stl) -->
+  <path d="M 330 285 L 390 195 L 680 195 L 755 255 L 755 285 Z" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+  <text x="545" y="182" fill="#cbd5e1" font-size="12" font-weight="bold" text-anchor="middle">Nắp Mai Giáp 02_chassis_top.stl (Infill 15% + Lưới loa lưng)</text>
+
+  <!-- Acoustic Speaker inside upper cavity -->
+  <rect x="595" y="220" width="115" height="55" rx="6" fill="#3b0764" stroke="#c084fc" stroke-width="2"/>
+  <text x="652" y="244" fill="#e9d5ff" font-size="11" font-weight="bold" text-anchor="middle">LOA HỘP 4Ω 3W</text>
+  <text x="652" y="262" fill="#d8b4fe" font-size="10" text-anchor="middle">Hướng lưới thoát âm</text>
+
+  <!-- MIDDLE DECK: 7x9cm PERFBOARD -->
+  <rect x="335" y="305" width="410" height="22" rx="4" fill="#15803d" stroke="#22c55e" stroke-width="2"/>
+  <text x="540" y="320" fill="#f0fdf4" font-size="11" font-weight="bold" text-anchor="middle">BO ĐỤC LỖ 7×9 cm (ESP32-S3 + C3 + PCA9685 + UBEC 6V + MINI560 5V)</text>
+
+  <!-- Modules sitting on top of Perfboard -->
+  <rect x="355" y="262" width="105" height="42" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="407" y="287" fill="#7dd3fc" font-size="10" font-weight="bold" text-anchor="middle">ESP32-S3 CAM</text>
+
+  <rect x="470" y="268" width="110" height="36" rx="4" fill="#0f172a" stroke="#f97316" stroke-width="1.5"/>
+  <text x="525" y="290" fill="#fdba74" font-size="10" font-weight="bold" text-anchor="middle">PCA9685 + C3</text>
+
+  <!-- BOTTOM CHASSIS (01_chassis_bottom.stl) -->
+  <path d="M 325 345 L 755 345 L 735 445 L 345 445 Z" fill="#0f172a" stroke="#475569" stroke-width="2.5"/>
+  <text x="545" y="468" fill="#cbd5e1" font-size="12" font-weight="bold" text-anchor="middle">Đáy Thân 01_chassis_bottom.stl (Buộc Pin LiPo 2S + ToF Bụng)</text>
+
+  <!-- 2S LiPo Battery inside Bottom Chassis (centered-rear for balance) -->
+  <rect x="465" y="362" width="245" height="68" rx="6" fill="#450a0a" stroke="#ef4444" stroke-width="2"/>
+  <text x="587" y="392" fill="#fca5a5" font-size="13" font-weight="bold" text-anchor="middle">PIN LiPo 2S 1300–1500mAh</text>
+  <text x="587" y="412" fill="#fecaca" font-size="10" text-anchor="middle">Buộc dây Velcro qua 4 khe đáy (Cân trọng tâm!)</text>
+
+  <!-- Bottom VL53L0X Anti-Drop Sensor -->
+  <rect x="355" y="418" width="85" height="24" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="397" y="434" fill="#a7f3d0" font-size="9" font-weight="bold" text-anchor="middle">VL53L0X (0x31)</text>
+  <line x1="397" y1="442" x2="397" y2="680" stroke="#facc15" stroke-width="2" stroke-dasharray="6,4"/>
+  <text x="410" y="565" fill="#fde047" font-size="10">Tia chống rơi bàn</text>
+  <text x="410" y="580" fill="#fde047" font-size="10">(&gt;8.5cm = Phanh gấp!)</text>
+
+  <!-- HEAD MODULE (03_head_lcd_169.stl) -->
+  <path d="M 185 260 L 325 260 L 325 435 L 155 435 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+  <text x="235" y="246" fill="#38bdf8" font-size="12" font-weight="bold" text-anchor="middle">Đầu Visor 03_head_lcd_169.stl</text>
+
+  <!-- OV2640 Camera on Forehead (-15 deg downward) -->
+  <rect x="172" y="268" width="52" height="32" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+  <text x="198" y="288" fill="#fcd34d" font-size="9" font-weight="bold" text-anchor="middle">OV2640</text>
+  <!-- Camera FOV Cone -->
+  <path d="M 172 284 L 45 245 M 172 292 L 45 520" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5,4"/>
+  <text x="55" y="238" fill="#fcd34d" font-size="10">Góc rộng 120° (-15°)</text>
+  <text x="55" y="252" fill="#94a3b8" font-size="9">Thấy rõ 2 mũi kìm!</text>
+
+  <!-- ST7789 1.69" LCD angled +15 deg upward -->
+  <path d="M 176 314 L 192 314 L 170 412 L 154 412 Z" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/>
+  <text x="90" y="362" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">LCD 1.69"</text>
+  <text x="90" y="378" fill="#7dd3fc" font-size="10" text-anchor="middle">ST7789 (+15°)</text>
+  <line x1="128" y1="364" x2="164" y2="364" stroke="#38bdf8" stroke-width="1.5"/>
+
+  <!-- Front VL53L0X Mouth Sensor -->
+  <rect x="165" y="416" width="68" height="22" rx="4" fill="#064e3b" stroke="#34d399" stroke-width="1.5"/>
+  <text x="199" y="431" fill="#a7f3d0" font-size="9" font-weight="bold" text-anchor="middle">ToF (0x30)</text>
+  <line x1="165" y1="427" x2="55" y2="427" stroke="#34d399" stroke-width="2" stroke-dasharray="5,3"/>
+  <text x="55" y="418" fill="#34d399" font-size="10">3–5cm = Đớp!</text>
+
+  <!-- CHELICERAE & MOUTH PITCH BRACKET (CH12/13/14) -->
+  <rect x="175" y="448" width="125" height="44" rx="6" fill="#334155" stroke="#f97316" stroke-width="2"/>
+  <text x="237" y="468" fill="#fdba74" font-size="10" font-weight="bold" text-anchor="middle">Cụm Kìm (04/05/06)</text>
+  <text x="237" y="484" fill="#cbd5e1" font-size="9" text-anchor="middle">MG92B CH12 &amp; CH13</text>
+  <path d="M 175 466 L 105 495 L 118 510 L 180 486 Z" fill="#64748b" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="108" y="530" fill="#e2e8f0" font-size="10" text-anchor="middle">Kìm Nhện + Đệm EVA</text>
+
+  <!-- Wire Harnesses from Head to Perfboard -->
+  <path d="M 224 284 C 280 284, 300 284, 355 284" fill="none" stroke="#f59e0b" stroke-width="3"/>
+  <path d="M 186 355 C 260 355, 295 312, 355 296" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4,2"/>
+  <path d="M 233 427 C 310 427, 450 340, 495 304" fill="none" stroke="#34d399" stroke-width="2"/>
+
+  <!-- Representative Reinforced Double-Shear Leg (Side Silhouette) -->
+  <path d="M 625 445 L 705 495 L 680 676 L 656 676 L 672 515 L 595 445 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+  <circle cx="615" cy="445" r="10" fill="#0284c7" stroke="#e0f2fe" stroke-width="1.5"/>
+  <circle cx="688" cy="505" r="10" fill="#f97316" stroke="#fde68a" stroke-width="1.5"/>
+  <text x="720" y="510" fill="#fdba74" font-size="10" font-weight="bold">MG92B Đùi</text>
+  <text x="720" y="524" fill="#94a3b8" font-size="9">+ Chốt M3 đối tâm</text>
+  <text x="700" y="666" fill="#cbd5e1" font-size="10">Đế chân + Ống co nhiệt</text>
+
+  <!-- ==================== RIGHT: NFC BASE STATION CUTAWAY ==================== -->
+  <rect x="860" y="88" width="360" height="650" rx="10" fill="#111827" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="880" y="114" fill="#c084fc" font-size="14" font-weight="bold">2. MẶT CẮT TRẠM ĐẾ NFC</text>
+
+  <!-- NFC Card being tapped -->
+  <rect x="955" y="160" width="170" height="36" rx="6" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/>
+  <text x="1040" y="183" fill="#0f172a" font-size="12" font-weight="bold" text-anchor="middle">THẺ NFC NTAG215</text>
+  <path d="M 1040 198 L 1040 232" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4,3"/>
+  <text x="1040" y="220" fill="#7dd3fc" font-size="10" text-anchor="middle">Sóng 13.56MHz xuyên nắp</text>
+
+  <!-- Thin 1.6mm Lid (12_nfc_base_lid.stl) -->
+  <rect x="900" y="242" width="280" height="18" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/>
+  <text x="1040" y="255" fill="#0f172a" font-size="10" font-weight="bold" text-anchor="middle">Nắp trắng sữa 12_nfc_base_lid.stl (1.6mm)</text>
+
+  <!-- Octagonal Case (11_nfc_base_case.stl) -->
+  <path d="M 900 262 L 1180 262 L 1170 480 L 910 480 Z" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+
+  <!-- WS2812B LED Ring right under lid -->
+  <rect x="920" y="270" width="240" height="14" rx="4" fill="#7e22ce" stroke="#e879f9" stroke-width="1.5"/>
+  <text x="1040" y="281" fill="#fdf4ff" font-size="9" font-weight="bold" text-anchor="middle">VÒNG LED WS2812B (Dán sát mặt dưới nắp)</text>
+
+  <!-- PN532 elevated on 4 posts -->
+  <rect x="955" y="302" width="170" height="36" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+  <text x="1040" y="324" fill="#fca5a5" font-size="11" font-weight="bold" text-anchor="middle">PN532 V3 (Gạt I2C)</text>
+  <line x1="975" y1="338" x2="975" y2="478" stroke="#64748b" stroke-width="5"/>
+  <line x1="1105" y1="338" x2="1105" y2="478" stroke="#64748b" stroke-width="5"/>
+  <text x="1040" y="362" fill="#94a3b8" font-size="10" text-anchor="middle">4 trụ nâng sát nắp</text>
+
+  <!-- ESP32-C3 + Buzzer at bottom -->
+  <rect x="935" y="418" width="125" height="44" rx="4" fill="#0f172a" stroke="#facc15" stroke-width="1.5"/>
+  <text x="997" y="438" fill="#fde047" font-size="10" font-weight="bold" text-anchor="middle">ESP32-C3 Base</text>
+  <text x="997" y="454" fill="#cbd5e1" font-size="9" text-anchor="middle">Cáp USB-C 5V</text>
+
+  <rect x="1075" y="418" width="75" height="44" rx="4" fill="#0f172a" stroke="#f97316" stroke-width="1.5"/>
+  <text x="1112" y="444" fill="#fdba74" font-size="10" font-weight="bold" text-anchor="middle">Buzzer</text>
+
+  <!-- USB-C Cable exiting back -->
+  <line x1="880" y1="440" x2="935" y2="440" stroke="#94a3b8" stroke-width="4"/>
+  <text x="905" y="498" fill="#94a3b8" font-size="10">Lỗ cáp USB-C</text>
+
+  <!-- Summary Mounting Checklist inside right card -->
+  <rect x="880" y="520" width="320" height="200" rx="8" fill="#0f172a" stroke="#334155"/>
+  <text x="896" y="546" fill="#38bdf8" font-size="12" font-weight="bold">THỨ TỰ GẮN VÀO KHUNG 3D:</text>
+  <text x="896" y="572" fill="#e2e8f0" font-size="11">1. Gắn Pin 2S + ToF Bụng vào tầng dưới.</text>
+  <text x="896" y="594" fill="#e2e8f0" font-size="11">2. Lắp 4 chân khớp càng đôi (M3×10).</text>
+  <text x="896" y="616" fill="#e2e8f0" font-size="11">3. Đặt bo 7×9cm + Loa lên tầng giữa,</text>
+  <text x="896" y="632" fill="#94a3b8" font-size="10.5">   cắm 12 dây servo 4 chân vào PCA9685.</text>
+  <text x="896" y="654" fill="#e2e8f0" font-size="11">4. Bắt cụm Đầu LCD + Kìm vào mặt trước,</text>
+  <text x="896" y="670" fill="#94a3b8" font-size="10.5">   cắm cáp OV2640, 8 dây LCD &amp; CH12-14.</text>
+  <text x="896" y="694" fill="#e2e8f0" font-size="11">5. Úp mai giáp 02_chassis_top siết 4 ốc.</text>
+</svg>
